@@ -224,6 +224,10 @@ export default function ItHome() {
               </div>
             </div>
 
+            <motion.div initial={{opacity:0,y:40,rotate:2}} animate={{opacity:1,y:0,rotate:0}} transition={{duration:1,delay:0.4}} whileHover={{scale:1.02,rotate:-1}} className="relative overflow-hidden rounded-[2rem] border border-cyan-300/30 shadow-[0_0_60px_rgba(56,189,248,0.25)]">
+              <img src="/images/abdalla.jpg" alt="Abdalla Elnagar" className="h-[420px] w-full object-cover object-top" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent" />
+            </motion.div>
             <GlassCard className="p-6 sm:p-7">
               <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-cyan-300">
                 At a glance
@@ -264,7 +268,6 @@ export default function ItHome() {
       {/* ── ABOUT ────────────────────────────────────────────────── */}
       <section id="about" className="scroll-mt-32 py-20">
         <SectionHead index="01" kicker="About" title="The operator" />
-        <img src="/images/abdalla.jpg" alt="Abdalla Elnagar" className="mb-8 h-80 w-full rounded-3xl object-cover object-top border border-cyan-300/20" />
         <motion.div {...staggerParent} className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <motion.div variants={staggerChild}>
             <GlassCard className="h-full p-7 leading-relaxed text-sky-100/70 sm:p-9">
