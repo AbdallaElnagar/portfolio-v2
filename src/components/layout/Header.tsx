@@ -133,13 +133,9 @@ const Header = () => {
       >
         {/* Logo - Gyroscopic spinning AE */}
         <Link to="/" className="flex items-center space-x-3 group">
-          <motion.div
-            whileHover={{ rotate: 180 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="w-10 h-10 bg-gradient-to-tr from-primary to-cosmicBlue rounded-xl flex items-center justify-center shadow-lg shadow-primary/20 border border-white/10"
-          >
-            <span className="text-white font-black text-lg">AE</span>
-          </motion.div>
+          <span className="text-3xl font-serif font-semibold tracking-tight text-white leading-none select-none">
+            A<span className="text-primary">E</span>
+          </span>
           <span className="text-[#e0f2fe] font-bold text-base tracking-wider hidden sm:block group-hover:text-primary transition-colors font-sans">
             Abdalla Elnagar
           </span>
