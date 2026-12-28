@@ -136,9 +136,6 @@ const Header = () => {
           <span className="text-3xl font-black tracking-tight leading-none select-none">
             <span className="text-white">A</span><span className="text-primary">E</span>
           </span>
-          <span className="text-[#e0f2fe] font-bold text-base tracking-wider hidden sm:block group-hover:text-primary transition-colors font-sans">
-            Abdalla Elnagar
-          </span>
         </Link>
 
         {/* Desktop Navigation Spaceship Console */}
