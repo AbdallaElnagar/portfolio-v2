@@ -135,9 +135,7 @@ function ItFooter() {
     <footer className="relative z-10 overflow-hidden border-t border-cyan-300/10">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-10 pt-16 sm:px-6 md:grid-cols-3">
         <div>
-          <p className="text-3xl font-black tracking-tighter text-white">
-            A<span className="bg-gradient-to-r from-cyan-300 to-blue-500 bg-clip-text text-transparent">E</span>
-          </p>
+          <img src="/logo.png" alt="AE" className="h-12 w-auto" />
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-sky-100/55">
             {profile.itRole} — {profile.location}
             <br />
