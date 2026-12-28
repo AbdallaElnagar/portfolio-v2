@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, animate } from 'framer-motion';
-import { projects } from '../../data/portfolioData';
+import { usePortfolio } from '../../context/PortfolioContext';
 import ProjectCard, { Project } from '../common/ProjectCard';
 
 interface ProjectsSectionProps {
@@ -10,6 +10,7 @@ interface ProjectsSectionProps {
 }
 
 const ProjectsSection = ({ onSelectProject, isModalOpen = false }: ProjectsSectionProps) => {
+  const { projects } = usePortfolio();
   const [isPaused, setIsPaused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
@@ -126,7 +127,9 @@ const ProjectsSection = ({ onSelectProject, isModalOpen = false }: ProjectsSecti
         </motion.div>
 
         {/* Project Cards Display */}
-        {filteredProjects.length < 3 ? (
+        {filteredProjects.length === 0 ? (
+          <p className="text-center text-gray-400 py-10 font-mono text-sm tracking-widest uppercase">No projects in this track yet</p>
+        ) : filteredProjects.length < 3 ? (
           <div className="flex flex-wrap justify-center gap-12 md:gap-16 py-6 bg-transparent">
             {filteredProjects.map((project, idx) => (
               <ProjectCard

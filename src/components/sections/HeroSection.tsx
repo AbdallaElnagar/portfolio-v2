@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { personalInfo } from '../../data/portfolioData';
+import { usePortfolio } from '../../context/PortfolioContext';
+import TrackToggle from '../common/TrackToggle';
 import { Sparkles, ArrowRight, ChevronDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -11,6 +12,7 @@ const PHRASES = [
 ];
 
 const HeroSection = () => {
+  const { profile: personalInfo, track } = usePortfolio();
   const [phraseIdx, setPhraseIdx] = useState(0);
 
   useEffect(() => {
@@ -134,6 +136,8 @@ const HeroSection = () => {
             </span>
           </motion.div>
 
+          <div className="mb-7"><TrackToggle /></div>
+
           {/* Name */}
           <motion.h1
             initial={{ opacity: 0, y: 24, filter: 'blur(10px)' }}
@@ -153,7 +157,7 @@ const HeroSection = () => {
             className="text-[clamp(0.8rem,1.8vw,1.25rem)] font-extrabold font-mono tracking-[0.22em] uppercase text-cyan-400 mb-6"
             style={{ textShadow: '0 0 18px rgba(6,182,212,0.6)' }}
           >
-            Full Stack Software Engineer
+            {track === 'it' ? personalInfo.itRole : 'Full Stack Software Engineer'}
           </motion.h2>
 
           {/* Rotating phrase */}

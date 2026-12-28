@@ -8,11 +8,13 @@ const HomePage = lazy(() => import('./pages/HomePage'));
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
 const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 // Components
 import Layout from './components/layout/Layout';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import BackgroundSpace from './components/common/BackgroundSpace';
+import { PortfolioProvider } from './context/PortfolioContext';
 
 // Premium custom double ring spinner loader
 const PageLoader = () => (
@@ -32,6 +34,7 @@ const PageLoader = () => (
 function App() {
   return (
     <ErrorBoundary>
+      <PortfolioProvider>
       <div className="min-h-screen bg-black relative overflow-x-hidden">
         {/* Global Canvas Starfield Background */}
         <BackgroundSpace />
@@ -58,11 +61,13 @@ function App() {
               </Route>
 
               {/* 404 Route */}
+              <Route path="admin" element={<AdminPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </AnimatePresence>
       </div>
+    </PortfolioProvider>
     </ErrorBoundary>
   );
 }

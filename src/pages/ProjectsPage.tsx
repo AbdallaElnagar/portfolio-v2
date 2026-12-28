@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, animate } from 'framer-motion';
-import { projects } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 import ProjectCard, { Project } from '../components/common/ProjectCard';
 import { ProjectModal } from '../components/common/ProjectModal';
 
@@ -11,6 +11,7 @@ const pageVariants = {
 };
 
 const ProjectsPage = () => {
+  const { projects } = usePortfolio();
   const [filter, setFilter] = useState('All');
   const [isPaused, setIsPaused] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);

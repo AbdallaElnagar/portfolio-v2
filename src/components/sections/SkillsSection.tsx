@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { skills } from '../../data/portfolioData';
-import { useState } from 'react';
+import { usePortfolio } from '../../context/PortfolioContext';
+import { useEffect, useState } from 'react';
 import { Monitor, Server, Database, Terminal, Cpu } from 'lucide-react';
 
 const iconMap: Record<string, any> = {
@@ -8,6 +8,10 @@ const iconMap: Record<string, any> = {
   Backend: Server,
   DevOps: Terminal,
   Databases: Database,
+  'System Administration': Server,
+  'Microsoft 365': Monitor,
+  Networking: Terminal,
+  Security: Cpu,
 };
 
 
@@ -33,11 +37,14 @@ const auxiliaryTools = [
 ];
 
 const SkillsSection = () => {
+  const { skills, track } = usePortfolio();
   const [activePlanet, setActivePlanet] = useState<string>('Frontend');
   const [hoveredPlanet, setHoveredPlanet] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'core' | 'aux'>('core');
 
+  useEffect(() => { if (skills[0]) setActivePlanet(skills[0].category); }, [track]);
   const activeCategory = (skills.find((c) => c.category === activePlanet) || skills[0])!;
+  if (!activeCategory) return null;
 
   return (
     <section id="skills" className="py-24 md:py-36 relative overflow-hidden bg-transparent">

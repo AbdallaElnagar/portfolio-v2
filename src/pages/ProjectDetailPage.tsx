@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { projects } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 import {
   ArrowLeftIcon,
   ArrowTopRightOnSquareIcon,
@@ -114,6 +114,7 @@ const ArchitectureDiagram = ({ project }: { project: any }) => {
 
 const ProjectDetailPage = () => {
   const { id } = useParams<{ id: string }>();
+  const { allProjects: projects } = usePortfolio();
   const project = projects.find((p) => p.id === id);
 
   if (!project) {
