@@ -146,8 +146,8 @@ export default function ItHome() {
               IT / Systems — {profile.location}
             </motion.p>
             <h1 className="mt-6 font-black uppercase leading-[0.88] tracking-tighter">
-              <motion.span initial={{opacity:0,y:60,filter:'blur(12px)'}} animate={{opacity:1,y:0,filter:'blur(0px)'}} transition={{duration:.85,delay:.08}} className="block text-[16vw] text-white sm:text-8xl lg:text-[7.8rem] xl:text-[8.8rem]">{first}</motion.span>
-              <motion.span initial={{opacity:0,y:60,filter:'blur(12px)'}} animate={{opacity:1,y:0,filter:'blur(0px)'}} transition={{duration:.85,delay:.2}} className="block bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-600 bg-clip-text text-[16vw] text-transparent drop-shadow-[0_0_35px_rgba(34,211,238,0.35)] sm:text-8xl lg:text-[7.8rem] xl:text-[8.8rem]">{rest}</motion.span>
+              <motion.span initial={{opacity:0,y:60,filter:'blur(12px)'}} animate={{opacity:1,y:0,filter:'blur(0px)'}} transition={{duration:.85,delay:.08}} className="block text-[16vw] text-white sm:text-8xl lg:text-[6.5rem] xl:text-[7rem]">{first}</motion.span>
+              <motion.span initial={{opacity:0,y:60,filter:'blur(12px)'}} animate={{opacity:1,y:0,filter:'blur(0px)'}} transition={{duration:.85,delay:.2}} className="block bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-600 bg-clip-text text-[16vw] text-transparent drop-shadow-[0_0_35px_rgba(34,211,238,0.35)] sm:text-8xl lg:text-[6.5rem] xl:text-[7rem]">{rest}</motion.span>
             </h1>
             <motion.div initial={{opacity:0,y:26}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:.38}} className="mt-8">
               <p className="min-h-[2.5rem] text-2xl font-bold text-white sm:text-3xl"><Typewriter phrases={[profile.itRole,'Microsoft 365 Administrator','Active Directory · Entra ID','Network & Backup Operations']} /></p>
