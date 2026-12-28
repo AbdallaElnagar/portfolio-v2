@@ -115,7 +115,7 @@ const OPS_AREAS = [
 export default function ItHome() {
   const { profile, skills, projects } = usePortfolio();
   const toolCount = skills.reduce((sum, g) => sum + g.skills.length, 0);
-  const resume = profile.resume?.replace(/^\/public/, '');
+  const resume = '/Abdalla_Elnagar_IT_CV.pdf';
   const first = profile.name.split(' ')[0];
   const rest = profile.name.split(' ').slice(1).join(' ');
 
@@ -275,7 +275,7 @@ export default function ItHome() {
               <p className="mt-4">
                 A background in software engineering means scripts, automation and clean
                 documentation come naturally; the current focus is infrastructure done
-                properly, with cybersecurity (SOC) study layered on top.
+                properly at Alsafa Contracting, with cybersecurity (SOC) study layered on top.
               </p>
             </GlassCard>
           </motion.div>
@@ -358,7 +358,8 @@ export default function ItHome() {
 
       {/* ── OPS AREAS ────────────────────────────────────────────── */}
       <section id="experience" className="scroll-mt-32 py-20">
-        <SectionHead index="04" kicker="Operations" title="Where I operate" />
+        <SectionHead index="04" kicker="Experience" title="System Administrator — Alsafa Contracting" />
+        <p className="mb-10 max-w-2xl text-sky-100/70">Currently working as a System Administrator at Alsafa Contracting — Active Directory, Microsoft 365, networking, backups and SOC.</p>
         <motion.div {...staggerParent} className="grid gap-6 sm:grid-cols-2">
           {OPS_AREAS.map((area) => (
             <motion.div key={area.n} variants={staggerChild}>
