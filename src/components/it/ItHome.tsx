@@ -162,11 +162,11 @@ export default function ItHome() {
               </div>
             </motion.div>
           </div>
-          <motion.div style={{y:photoY,rotate:photoRotate}} className="relative mx-auto w-full max-w-[420px] lg:max-w-none">
+          <motion.div style={{y:photoY,rotate:photoRotate}} className="relative mx-auto w-full max-w-[340px] lg:max-w-[360px]">
             <motion.div aria-hidden style={{scale:glowScale}} className="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-cyan-400/35 via-blue-600/20 to-transparent blur-2xl"/>
             <motion.div aria-hidden animate={{rotate:360}} transition={{duration:14,repeat:Infinity,ease:'linear'}} className="absolute -inset-[3px] rounded-[2.1rem] bg-[conic-gradient(from_0deg,transparent_0deg,#22d3ee_70deg,transparent_140deg,#2563eb_220deg,transparent_300deg)] opacity-80"/>
             <motion.div initial={{opacity:0,y:70,scale:.96,filter:'blur(10px)'}} whileInView={{opacity:1,y:0,scale:1,filter:'blur(0px)'}} viewport={{once:false,amount:.35}} transition={{duration:1,ease:[0.16,1,0.3,1]}} whileHover={{scale:1.015}} className="relative overflow-hidden rounded-[2rem] border border-cyan-300/30 bg-[#020617] shadow-[0_30px_90px_rgba(0,0,0,0.65),0_0_60px_rgba(56,189,248,0.25)]">
-              <motion.div animate={{y:[0,-10,0]}} transition={{duration:5,repeat:Infinity,ease:'easeInOut'}} className="relative aspect-[4/5] max-h-[560px] w-full overflow-hidden sm:aspect-[3/3.4]">
+              <motion.div animate={{y:[0,-10,0]}} transition={{duration:5,repeat:Infinity,ease:'easeInOut'}} className="relative aspect-[4/5] max-h-[440px] w-full overflow-hidden sm:aspect-[3/3.4]">
                 <motion.img style={{y:imgY}} src="/images/abdalla.jpg" alt="Abdalla Elnagar" className="absolute inset-0 h-[112%] w-full scale-[1.08] object-cover object-[50%_18%]"/>
                 <div className="absolute inset-0 bg-gradient-to-t from-[#020617]/95 via-transparent to-cyan-300/10"/>
                 <motion.div initial={{opacity:0,y:20}} whileInView={{opacity:1,y:0}} viewport={{once:false}} transition={{delay:.35,duration:.7}} className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4">
