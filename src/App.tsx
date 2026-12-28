@@ -14,7 +14,8 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 import Layout from './components/layout/Layout';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import BackgroundSpace from './components/common/BackgroundSpace';
-import { PortfolioProvider } from './context/PortfolioContext';
+import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
+import { useEffect } from 'react';
 
 // Premium custom double ring spinner loader
 const PageLoader = () => (
@@ -31,23 +32,41 @@ const PageLoader = () => (
   </div>
 );
 
-function App() {
+function Shell() {
+  const { track } = usePortfolio();
+  const isIt = track === 'it';
+
+  // Scrollbar / selection / page backdrop follow the active identity.
+  useEffect(() => {
+    document.documentElement.classList.toggle('it-mode', isIt);
+    document.title = isIt
+      ? 'Abdalla Elnagar — System Administrator'
+      : 'Abdalla Elnagar — Software Engineer';
+    window.scrollTo({ top: 0 });
+  }, [isIt]);
+
   return (
-    <ErrorBoundary>
-      <PortfolioProvider>
-      <div className="min-h-screen bg-black relative overflow-x-hidden">
-        {/* Global Canvas Starfield Background */}
-        <BackgroundSpace />
+      <div className={`min-h-screen relative overflow-x-hidden ${isIt ? 'bg-[#050807]' : 'bg-black'}`}>
+        {/* Starfield belongs to the software identity only */}
+        {!isIt && <BackgroundSpace />}
         
         <Toaster
           position="bottom-right"
           toastOptions={{
-            style: {
-              background: '#000000',
-              color: '#fff',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              borderRadius: '12px',
-            },
+            style: isIt
+              ? {
+                  background: '#050807',
+                  color: '#a7f3d0',
+                  border: '1px solid rgba(16, 185, 129, 0.45)',
+                  borderRadius: '0px',
+                  fontFamily: 'monospace',
+                }
+              : {
+                  background: '#000000',
+                  color: '#fff',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderRadius: '12px',
+                },
           }}
         />
         <AnimatePresence mode="wait">
@@ -67,7 +86,15 @@ function App() {
           </Suspense>
         </AnimatePresence>
       </div>
-    </PortfolioProvider>
+  );
+}
+
+function App() {
+  return (
+    <ErrorBoundary>
+      <PortfolioProvider>
+        <Shell />
+      </PortfolioProvider>
     </ErrorBoundary>
   );
 }

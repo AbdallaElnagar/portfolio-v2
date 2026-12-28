@@ -3,6 +3,7 @@ import { motion, useMotionValue, animate } from 'framer-motion';
 import { usePortfolio } from '../context/PortfolioContext';
 import ProjectCard, { Project } from '../components/common/ProjectCard';
 import { ProjectModal } from '../components/common/ProjectModal';
+import { ItProjectsPage } from '../components/it/ItProjects';
 
 const pageVariants = {
   initial: { opacity: 0, scale: 0.96, filter: 'blur(12px)' },
@@ -10,7 +11,7 @@ const pageVariants = {
   exit: { opacity: 0, scale: 1.04, filter: 'blur(12px)', transition: { duration: 0.35, ease: 'easeInOut' } },
 };
 
-const ProjectsPage = () => {
+const SoftwareProjectsPage = () => {
   const { projects } = usePortfolio();
   const [filter, setFilter] = useState('All');
   const [isPaused, setIsPaused] = useState(false);
@@ -167,6 +168,11 @@ const ProjectsPage = () => {
       />
     </motion.div>
   );
+};
+
+const ProjectsPage = () => {
+  const { track } = usePortfolio();
+  return track === 'it' ? <ItProjectsPage /> : <SoftwareProjectsPage />;
 };
 
 export default ProjectsPage;

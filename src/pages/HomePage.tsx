@@ -2,6 +2,8 @@ import { useEffect, useState, lazy, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import HeroSection from '../components/sections/HeroSection';
+import ItHome from '../components/it/ItHome';
+import { usePortfolio } from '../context/PortfolioContext';
 import { ScrollSpaceWrapper } from '../components/common/ScrollSpaceWrapper';
 import { ProjectModal } from '../components/common/ProjectModal';
 import { Project } from '../components/common/ProjectCard';
@@ -19,7 +21,7 @@ const pageVariants = {
   exit: { opacity: 0, scale: 1.04, filter: 'blur(12px)', transition: { duration: 0.35, ease: 'easeInOut' } },
 };
 
-const HomePage = () => {
+const SoftwareHomePage = () => {
   const location = useLocation();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
@@ -91,6 +93,11 @@ const HomePage = () => {
       />
     </motion.div>
   );
+};
+
+const HomePage = () => {
+  const { track } = usePortfolio();
+  return track === 'it' ? <ItHome /> : <SoftwareHomePage />;
 };
 
 export default HomePage;

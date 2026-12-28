@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { usePortfolio } from '../context/PortfolioContext';
+import { ItProjectDetailPage } from '../components/it/ItProjects';
 import {
   ArrowLeftIcon,
   ArrowTopRightOnSquareIcon,
@@ -112,7 +113,7 @@ const ArchitectureDiagram = ({ project }: { project: any }) => {
   );
 };
 
-const ProjectDetailPage = () => {
+const SoftwareProjectDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const { allProjects: projects } = usePortfolio();
   const project = projects.find((p) => p.id === id);
@@ -433,6 +434,11 @@ const ProjectDetailPage = () => {
       </div>
     </motion.div>
   );
+};
+
+const ProjectDetailPage = () => {
+  const { track } = usePortfolio();
+  return track === 'it' ? <ItProjectDetailPage /> : <SoftwareProjectDetailPage />;
 };
 
 export default ProjectDetailPage;
