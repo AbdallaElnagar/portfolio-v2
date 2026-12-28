@@ -31,12 +31,7 @@ const Footer = () => {
           {/* Brand */}
           <div>
             <div className="flex items-center space-x-3 mb-4">
-              <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.3)]">
-                <span className="text-black font-extrabold text-lg">AE</span>
-              </div>
-              <span className="text-white font-bold text-xl tracking-wide">
-                Abdalla Elnagar
-              </span>
+<img src="/logo.png" alt="AE" className="h-12 w-auto" />
             </div>
             <p className="text-gray-400 text-sm leading-relaxed max-w-sm">
               {personalInfo.tagline}
