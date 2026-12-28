@@ -56,6 +56,8 @@ export const skills = [
 ];
 
 export const projects = [
+  { id:'bnaa', title:'Benaa – Construction Management SaaS', shortDescription:'Multi-tenant SaaS for construction companies: projects, contracts, claims and price differences.', longDescription:'Benaa is a multi-tenant construction and engineering management SaaS (Arabic RTL + English) built with Next.js and Supabase: projects, finance, contracts, claims, price differences, procurement, inventory, employees, documents, reports and subscriptions.', image:'/images/Portfolio.png', images:['/images/Portfolio.png'], technologies:['Next.js','Supabase','PostgreSQL','TypeScript'], category:'SaaS', featured:true, liveDemo:'https://bnaa.vercel.app', github:'https://github.com/AbdallaElnagar/bnaa', features:['Contracts, claims and price differences','Multi-tenant companies and roles','Arabic RTL + English'], badge:'SaaS Product', challenges:['Complex claim calculations'], solutions:['Excel claim import with preview'] },
+  { id:'naja', title:'naja – Islamic App', shortDescription:'Offline-first Islamic app: mushaf, prayer times, adhkar, lessons and radio.', longDescription:'naja is an offline-first Islamic app with true Madinah mushaf pages, prayer times and adhan, adhkar, tajweed, lessons, Quran radio and widgets, built with Capacitor and Supabase.', image:'/images/Portfolio.png', images:['/images/Portfolio.png'], technologies:['Capacitor','React','Supabase','Android'], category:'Mobile App', featured:true, liveDemo:'https://naja-ten.vercel.app', github:'https://github.com/AbdallaElnagar/naja', features:['Offline mushaf and adhkar','Prayer times, adhan and widgets','Quran radio and lessons'], badge:'Mobile App', challenges:['Offline-first experience'], solutions:['Bundled core content on device'] },
   {
     id: '1',
     title: 'OstaFinder – Service Marketplace Platform',
@@ -111,9 +113,9 @@ export const projects = [
     technologies: ['React', 'Bootstrap', 'Framer Motion', 'Vite', 'UI/UX'],
     category: 'Frontend',
     featured: true,
-    liveDemo: 'https://abdallaelnagar.dev',
-    github: 'https://github.com/abdallaelnagar/portfolio',
-    frontendRepo: 'https://github.com/abdallaelnagar/portfolio',
+    liveDemo: 'https://abdalla3lnagar-alpha.vercel.app/',
+    github: 'https://github.com/AbdallaElnagar/portfolio-v2',
+    frontendRepo: 'https://github.com/AbdallaElnagar/portfolio-v2',
     backendRepo: null,
     features: [
       'Modular React architecture',
@@ -151,8 +153,8 @@ export const projects = [
     ],
     category: 'Full Stack',
     featured: true,
-    liveDemo: 'https://github.com/abdallaelnagar/fitpower',
-    github: 'https://github.com/abdallaelnagar/fitpower',
+    liveDemo: 'https://github.com/AbdallaElnagar/FaceCook',
+    github: 'https://github.com/AbdallaElnagar/FaceCook',
     frontendRepo: null,
     backendRepo: null,
     features: [
@@ -222,8 +224,8 @@ export const projects = [
     ],
     category: 'Full Stack',
     featured: false,
-    liveDemo: 'https://github.com/abdallaelnagar/exam-system',
-    github: 'https://github.com/abdallaelnagar/exam-system',
+    liveDemo: 'https://github.com/AbdallaElnagar/Examination-System-Pro',
+    github: 'https://github.com/AbdallaElnagar/Examination-System-Pro',
     frontendRepo: null,
     backendRepo: null,
     features: [
