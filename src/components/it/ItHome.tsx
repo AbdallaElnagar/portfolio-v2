@@ -264,6 +264,7 @@ export default function ItHome() {
       {/* ── ABOUT ────────────────────────────────────────────────── */}
       <section id="about" className="scroll-mt-32 py-20">
         <SectionHead index="01" kicker="About" title="The operator" />
+        <img src="/images/abdalla.jpg" alt="Abdalla Elnagar" className="mb-8 h-80 w-full rounded-3xl object-cover object-top border border-cyan-300/20" />
         <motion.div {...staggerParent} className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <motion.div variants={staggerChild}>
             <GlassCard className="h-full p-7 leading-relaxed text-sky-100/70 sm:p-9">
