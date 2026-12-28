@@ -133,9 +133,7 @@ const Header = () => {
       >
         {/* Logo - Gyroscopic spinning AE */}
         <Link to="/" className="flex items-center space-x-3 group">
-          <span className="text-3xl font-black tracking-tight leading-none select-none">
-            <span className="text-white">A</span><span className="text-primary">E</span>
-          </span>
+          <img src="/logo.png" alt="AE" className="h-12 w-auto" />
         </Link>
 
         {/* Desktop Navigation Spaceship Console */}
