@@ -133,7 +133,7 @@ const Header = () => {
       >
         {/* Logo - Gyroscopic spinning AE */}
         <Link to="/" className="flex items-center space-x-3 group">
-          <img src="/logo.jpg" alt="AE" className="h-11 w-auto rounded-md" />
+          <img src="/logo.png" alt="AE" className="h-11 w-auto rounded-md" />
           <span className="text-[#e0f2fe] font-bold text-base tracking-wider hidden sm:block group-hover:text-primary transition-colors font-sans">
             Abdalla Elnagar
           </span>
