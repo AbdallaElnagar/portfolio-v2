@@ -201,7 +201,7 @@ export default function ItHome() {
                   <MapPin className="h-4 w-4 text-cyan-300" /> {profile.location}
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-cyan-300" /> Security+ in progress
+                  <ShieldCheck className="h-4 w-4 text-cyan-300" /> SOC
                 </span>
               </p>
               <div className="mt-9 flex flex-wrap gap-3">
@@ -247,7 +247,7 @@ export default function ItHome() {
               <div className="mt-6 space-y-2.5 border-t border-cyan-300/10 pt-5 text-sm">
                 {[
                   ['Focus', 'AD · M365 · Network · Backup'],
-                  ['Cert path', 'Security+ (in progress)'],
+                  ['Focus', 'SOC'],
                   ['Status', 'Open to IT roles'],
                 ].map(([k, v]) => (
                   <p key={k} className="flex items-baseline justify-between gap-4">
@@ -287,7 +287,7 @@ export default function ItHome() {
                   ['Role', profile.itRole],
                   ['Base', profile.location],
                   ['Focus', 'AD · M365 · Network · Backup'],
-                  ['Cert path', 'Security+ (in progress)'],
+                  ['Focus', 'SOC'],
                   ['Status', 'Open to IT roles'],
                 ].map(([k, v]) => (
                   <div key={k} className="flex items-baseline justify-between gap-4 border-b border-cyan-300/[0.08] px-5 py-4 last:border-b-0">

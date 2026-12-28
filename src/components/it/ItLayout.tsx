@@ -68,7 +68,7 @@ function ItHeader() {
           className="text-2xl font-black tracking-tighter text-white"
           aria-label="Home"
         >
-          A<span className="bg-gradient-to-r from-cyan-300 to-blue-500 bg-clip-text text-transparent">E</span>
+          <img src="/logo.png" alt="AE" className="h-10 w-auto mix-blend-screen" />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="IT sections">

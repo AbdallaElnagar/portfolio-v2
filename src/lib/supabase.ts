@@ -27,7 +27,7 @@ export const itSkillGroups: SkillGroup[] = [
   { track: 'it', category: 'System Administration', skills: ['Windows Server', 'Active Directory', 'Group Policy (GPO)', 'DNS', 'DHCP', 'Linux Administration', 'Veeam Backup'] },
   { track: 'it', category: 'Microsoft 365', skills: ['Microsoft 365 Admin', 'Entra ID', 'Exchange Online', 'Teams', 'SharePoint', 'Intune', 'MFA'] },
   { track: 'it', category: 'Networking', skills: ['VLANs', 'VPN', 'CCNA', 'CCTV Systems', 'Network Troubleshooting'] },
-  { track: 'it', category: 'Security', skills: ['SOC Fundamentals', 'Access Control', 'Least Privilege', 'Security+ (in progress)'] },
+  { track: 'it', category: 'Security', skills: ['SOC Fundamentals', 'Access Control', 'Least Privilege', 'SOC'] },
 ];
 
 export const fallbackProfile: Profile = {
