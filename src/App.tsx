@@ -46,7 +46,7 @@ function Shell() {
   }, [isIt]);
 
   return (
-      <div className={`min-h-screen relative overflow-x-hidden ${isIt ? 'bg-[#050807]' : 'bg-black'}`}>
+      <div className={`min-h-screen relative overflow-x-hidden ${isIt ? 'bg-[#020617]' : 'bg-black'}`}>
         {/* Starfield belongs to the software identity only */}
         {!isIt && <BackgroundSpace />}
         
@@ -55,11 +55,11 @@ function Shell() {
           toastOptions={{
             style: isIt
               ? {
-                  background: '#050807',
-                  color: '#a7f3d0',
-                  border: '1px solid rgba(16, 185, 129, 0.45)',
-                  borderRadius: '0px',
-                  fontFamily: 'monospace',
+                  background: 'rgba(4, 16, 31, 0.92)',
+                  color: '#e0f2fe',
+                  border: '1px solid rgba(103, 232, 249, 0.4)',
+                  borderRadius: '16px',
+                  backdropFilter: 'blur(12px)',
                 }
               : {
                   background: '#000000',

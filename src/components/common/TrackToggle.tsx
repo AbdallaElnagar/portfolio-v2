@@ -10,16 +10,16 @@ const options: { value: Track; label: string; icon: any }[] = [
 
 /**
  * variant="space"    — cyan pill used inside the software hero.
- * variant="terminal" — square green switch used in the IT console header.
+ * variant="cinematic" — glass pill switch used in the IT floating nav.
  * Switching track swaps the entire identity (layout, theme, sections).
  */
-export default function TrackToggle({ variant = 'space' }: { variant?: 'space' | 'terminal' }) {
+export default function TrackToggle({ variant = 'space' }: { variant?: 'space' | 'cinematic' }) {
   const { track, setTrack } = usePortfolio();
 
-  if (variant === 'terminal') {
+  if (variant === 'cinematic') {
     return (
       <div
-        className="inline-flex items-stretch border border-emerald-500/50 bg-black/70 font-mono"
+        className="inline-flex items-center gap-1 rounded-full border border-cyan-300/25 bg-white/[0.05] p-1 backdrop-blur"
         role="tablist"
         aria-label="Portfolio track"
       >
@@ -31,14 +31,21 @@ export default function TrackToggle({ variant = 'space' }: { variant?: 'space' |
               role="tab"
               aria-selected={active}
               onClick={() => setTrack(value)}
-              className={`px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] transition-colors sm:px-4 ${
-                active
-                  ? 'bg-emerald-400 text-black'
-                  : 'text-emerald-100/55 hover:bg-emerald-400/10 hover:text-emerald-300'
+              className={`relative rounded-full px-3.5 py-2 text-[11px] font-black uppercase tracking-[0.12em] transition-colors sm:px-4 ${
+                active ? 'text-[#02101f]' : 'text-sky-100/60 hover:text-white'
               }`}
             >
-              {value === 'it' ? 'IT' : 'SW'}
-              <span className="hidden xl:inline"> · {label}</span>
+              {active && (
+                <motion.span
+                  layoutId="itTrackPill"
+                  className="absolute inset-0 rounded-full bg-gradient-to-r from-cyan-300 to-blue-500"
+                  transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                />
+              )}
+              <span className="relative z-10">
+                {value === 'it' ? 'IT' : 'SW'}
+                <span className="hidden xl:inline"> · {label}</span>
+              </span>
             </button>
           );
         })}

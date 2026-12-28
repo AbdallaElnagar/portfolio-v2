@@ -1,97 +1,91 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import {
-  ArrowRight, Download, Mail, MapPin, Phone, ShieldCheck,
+  ArrowRight, ArrowUpRight, Download, Mail, MapPin, Phone, ShieldCheck,
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import type { PortfolioProject } from '../../lib/supabase';
+import { blurReveal, staggerParent, staggerChild, GlitchHeading, Typewriter, GlassCard } from './ItFx';
 
 /**
- * IT home: a terminal session, not a landing page.
+ * IT home: cinematic navy stage, giant type, glass cards.
  * Sections keep the software ids (home/about/skills/projects/experience/contact)
  * so hash navigation works identically in both identities.
  */
 
-const fadeUp = {
-  initial: { opacity: 0, y: 18 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
-  transition: { duration: 0.45, ease: 'easeOut' as const },
-};
-
-function SectionHead({ index, cmd, title }: { index: string; cmd: string; title: string }) {
+function SectionHead({ index, kicker, title }: { index: string; kicker: string; title: string }) {
   return (
-    <motion.div {...fadeUp} className="mb-10">
-      <p className="text-xs tracking-[0.2em] text-amber-400/90">
-        [{index}] $ {cmd}
+    <motion.div {...blurReveal} className="mb-12">
+      <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.32em] text-cyan-300">
+        <span className="h-px w-10 bg-gradient-to-r from-cyan-300 to-transparent" />
+        {index} — {kicker}
       </p>
-      <h2 className="mt-2 text-3xl font-black uppercase tracking-tight text-emerald-50 sm:text-4xl">
-        {title}
-        <span className="text-emerald-400">.</span>
-      </h2>
-      <div className="mt-4 h-px w-full bg-gradient-to-r from-emerald-500/60 via-emerald-500/20 to-transparent" />
+      <GlitchHeading
+        text={title}
+        className="mt-4 text-5xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-6xl"
+      />
     </motion.div>
   );
 }
 
 export function ItProjectCard({ project }: { project: PortfolioProject }) {
   return (
-    <motion.article
-      {...fadeUp}
-      className="group flex h-full flex-col border border-emerald-500/25 bg-[#070b09]/90 transition-colors hover:border-emerald-400/70"
-    >
-      <div className="flex items-center justify-between border-b border-emerald-500/20 px-4 py-2 text-[10px] tracking-[0.18em]">
-        <span className="text-amber-400/90">CASE/{project.category || 'OPS'}</span>
-        <span className="flex items-center gap-1.5 text-emerald-400">
-          <span className="inline-block h-1.5 w-1.5 bg-emerald-400" />
-          {project.featured ? 'PRIORITY' : 'LOGGED'}
-        </span>
-      </div>
-      {project.image && (
-        <div className="overflow-hidden border-b border-emerald-500/20">
-          <img
-            src={project.image}
-            alt={project.title}
-            loading="lazy"
-            className="h-44 w-full object-cover opacity-80 grayscale-[35%] transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100 group-hover:grayscale-0"
-          />
-        </div>
-      )}
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-lg font-bold leading-snug text-emerald-50">{project.title}</h3>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-emerald-100/60">
-          {project.shortDescription}
-        </p>
-        {project.technologies.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {project.technologies.slice(0, 6).map((t) => (
-              <span key={t} className="border border-emerald-500/30 px-2 py-0.5 text-[10px] tracking-wider text-emerald-300/90">
-                {t}
-              </span>
-            ))}
+    <motion.article variants={staggerChild} className="h-full">
+      <GlassCard className="group flex h-full flex-col overflow-hidden">
+        {project.image && (
+          <div className="relative overflow-hidden">
+            <img
+              src={project.image}
+              alt={project.title}
+              loading="lazy"
+              className="h-48 w-full object-cover opacity-85 transition duration-700 group-hover:scale-105 group-hover:opacity-100"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#020617]/90 via-transparent to-transparent" />
+            <span className="absolute left-4 top-4 rounded-full border border-cyan-300/40 bg-[#020617]/60 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-200 backdrop-blur">
+              {project.category || 'Systems'}
+            </span>
           </div>
         )}
-        <Link
-          to={`/projects/${project.id}`}
-          className="mt-5 inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-amber-400 hover:text-amber-300"
-        >
-          OPEN CASE FILE <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
-      </div>
+        <div className="flex flex-1 flex-col p-6">
+          {!project.image && (
+            <span className="mb-3 w-fit rounded-full border border-cyan-300/40 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-200">
+              {project.category || 'Systems'}
+            </span>
+          )}
+          <h3 className="text-xl font-extrabold leading-snug text-white">{project.title}</h3>
+          <p className="mt-2 flex-1 text-sm leading-relaxed text-sky-100/60">
+            {project.shortDescription}
+          </p>
+          {project.technologies.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {project.technologies.slice(0, 6).map((t) => (
+                <span key={t} className="rounded-full bg-cyan-300/10 px-2.5 py-1 text-[11px] font-medium text-cyan-100/85">
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
+          <Link
+            to={`/projects/${project.id}`}
+            className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-cyan-300 transition-colors hover:text-white"
+          >
+            View case <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
+      </GlassCard>
     </motion.article>
   );
 }
 
 export function ItEmptyProjects() {
   return (
-    <div className="border border-dashed border-emerald-500/35 bg-[#070b09]/80 p-8 text-sm leading-relaxed text-emerald-100/60">
-      <p><span className="text-emerald-400">$</span> query --track=it --table=cases</p>
-      <p className="mt-2 text-amber-400/90">0 records returned.</p>
-      <p className="mt-2">
-        IT case files are added from the dashboard (<span className="text-emerald-300">/admin</span>,
+    <GlassCard className="border-dashed p-8 text-sm leading-relaxed text-sky-100/60 sm:p-10">
+      <p className="text-lg font-bold text-white">Case files coming soon.</p>
+      <p className="mt-2 max-w-xl">
+        IT projects are added from the dashboard (<span className="text-cyan-300">/admin</span>,
         track = IT) and appear here automatically — no code changes needed.
       </p>
-    </div>
+    </GlassCard>
   );
 }
 
@@ -104,7 +98,7 @@ const OPS_AREAS = [
   {
     n: '02',
     title: 'Endpoints & Microsoft 365',
-    body: 'Exchange Online, Teams, SharePoint and Intune administration, licensing, and day-to-day user support that stays internal and fast.',
+    body: 'Exchange Online, Teams, SharePoint and Intune administration, licensing, and internal support that stays fast.',
   },
   {
     n: '03',
@@ -122,268 +116,302 @@ export default function ItHome() {
   const { profile, skills, projects } = usePortfolio();
   const toolCount = skills.reduce((sum, g) => sum + g.skills.length, 0);
   const resume = profile.resume?.replace(/^\/public/, '');
+  const first = profile.name.split(' ')[0];
+  const rest = profile.name.split(' ').slice(1).join(' ');
 
-  const bootLines = [
-    `whoami            -> ${profile.name.toLowerCase().replace(/\s+/g, '.')}`,
-    `role              -> ${profile.itRole}`,
-    `location          -> ${profile.location}`,
-    `modules loaded    -> ${skills.length} groups / ${toolCount} tools`,
-    `case files        -> ${projects.length}`,
-    'status            -> available for IT roles',
-  ];
+  const { scrollY } = useScroll();
+  const heroY = useTransform(scrollY, [0, 700], [0, 130]);
+  const ghostX = useTransform(scrollY, [0, 900], [0, -140]);
+  const heroOpacity = useTransform(scrollY, [0, 620], [1, 0.25]);
+
+  const scrollTo = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
-      {/* ── HERO / terminal session ─────────────────────────────── */}
-      <section id="home" className="grid items-center gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
+      {/* ── HERO ─────────────────────────────────────────────────── */}
+      <section id="home" className="relative pb-24 pt-10 lg:pt-16">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: 'easeOut' }}
+          aria-hidden
+          style={{ x: ghostX }}
+          className="it-outline-text pointer-events-none absolute -top-6 left-0 select-none whitespace-nowrap text-[19vw] font-black uppercase leading-none tracking-tighter"
         >
-          <p className="text-xs tracking-[0.22em] text-emerald-400">
-            &gt; session started — it/systems mode
-          </p>
-          <h1 className="mt-5 text-5xl font-black uppercase leading-[0.95] tracking-tight text-emerald-50 sm:text-6xl xl:text-7xl">
-            {profile.name.split(' ')[0]}
-            <br />
-            <span className="it-glow text-emerald-400">{profile.name.split(' ').slice(1).join(' ')}</span>
-          </h1>
-          <p className="mt-5 inline-block border border-amber-400/50 bg-amber-400/10 px-3 py-1 text-sm font-bold uppercase tracking-[0.22em] text-amber-300">
-            {profile.itRole}
-          </p>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-emerald-100/70">
-            Keeping identity, endpoints, networks and backups running — quietly,
-            securely, and documented. Windows Server and Microsoft 365 administration
-            with a security-first mindset.
-          </p>
-          <p className="mt-4 flex items-center gap-2 text-sm text-emerald-100/50">
-            <MapPin className="h-4 w-4 text-emerald-400" /> {profile.location}
-            <span className="mx-1 text-emerald-500/40">|</span>
-            <ShieldCheck className="h-4 w-4 text-emerald-400" /> Security+ in progress
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href="#contact"
-              onClick={(e) => { e.preventDefault(); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); }}
-              className="bg-emerald-400 px-6 py-3 text-xs font-black uppercase tracking-[0.18em] text-black transition-colors hover:bg-amber-400"
-            >
-              &gt; Open a ticket
-            </a>
-            {resume && (
-              <a
-                href={resume}
-                download
-                className="inline-flex items-center gap-2 border border-emerald-500/50 px-6 py-3 text-xs font-black uppercase tracking-[0.18em] text-emerald-300 transition-colors hover:bg-emerald-400/10"
-              >
-                <Download className="h-4 w-4" /> Download CV
-              </a>
-            )}
-          </div>
-
-          <dl className="mt-12 grid max-w-xl grid-cols-3 border border-emerald-500/25 text-center">
-            {[
-              [String(skills.length).padStart(2, '0'), 'MODULES'],
-              [String(toolCount).padStart(2, '0'), 'TOOLS'],
-              [String(projects.length).padStart(2, '0'), 'CASE FILES'],
-            ].map(([value, label], i) => (
-              <div key={label} className={`flex flex-col px-2 py-4 ${i > 0 ? 'border-l border-emerald-500/25' : ''}`}>
-                <dt className="order-2 mt-1 block text-[10px] tracking-[0.22em] text-emerald-100/45">{label}</dt>
-                <dd className="order-1 text-3xl font-black text-emerald-300">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          Systems
         </motion.div>
 
-        {/* terminal window */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.15, ease: 'easeOut' }}
-          className="border border-emerald-500/40 bg-[#040705]/95 shadow-[0_0_60px_rgba(16,185,129,0.12)]"
-        >
-          <div className="flex items-center justify-between border-b border-emerald-500/30 px-4 py-2.5 text-[11px] tracking-[0.16em] text-emerald-100/60">
-            <span>abdalla@ops-console: ~/it</span>
-            <span className="flex gap-1.5" aria-hidden>
-              <span className="h-2.5 w-2.5 bg-emerald-500/70" />
-              <span className="h-2.5 w-2.5 bg-amber-400/80" />
-              <span className="h-2.5 w-2.5 bg-red-500/70" />
+        <motion.div style={{ y: heroY, opacity: heroOpacity }} className="relative">
+          <motion.p
+            initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.32em] text-cyan-300"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-300 opacity-70" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-300" />
             </span>
-          </div>
-          <div className="space-y-2.5 p-5 text-[13px] leading-relaxed sm:text-sm">
-            <p className="text-emerald-100/50"># boot sequence</p>
-            {bootLines.map((line, i) => (
-              <motion.p
-                key={line}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.35 + i * 0.18 }}
-                className="whitespace-pre-wrap break-all"
-              >
-                <span className="text-amber-400">$</span>{' '}
-                <span className="text-emerald-100/85">{line}</span>{' '}
-                <span className="text-emerald-400">[OK]</span>
-              </motion.p>
-            ))}
-            <p className="pt-2">
-              <span className="text-amber-400">$</span>{' '}
-              <span className="it-cursor text-emerald-300">▊</span>
-            </p>
-          </div>
-          <div className="grid grid-cols-2 border-t border-emerald-500/30 text-[11px] tracking-[0.14em]">
-            <div className="border-r border-emerald-500/30 px-4 py-3">
-              <span className="text-emerald-100/45">UPTIME</span>
-              <span className="float-right font-bold text-emerald-300">STABLE</span>
+            IT / Systems — {profile.location}
+          </motion.p>
+
+          <h1 className="mt-6 font-black uppercase leading-[0.88] tracking-tighter">
+            <motion.span
+              initial={{ opacity: 0, y: 60, filter: 'blur(12px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ duration: 0.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="block text-[17vw] text-white sm:text-8xl lg:text-[9.5rem]"
+            >
+              {first}
+            </motion.span>
+            <motion.span
+              initial={{ opacity: 0, y: 60, filter: 'blur(12px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ duration: 0.85, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="block bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-600 bg-clip-text text-[17vw] text-transparent drop-shadow-[0_0_35px_rgba(34,211,238,0.35)] sm:text-8xl lg:text-[9.5rem]"
+            >
+              {rest}
+            </motion.span>
+          </h1>
+
+          <motion.div
+            initial={{ opacity: 0, y: 26, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.8, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-8 grid items-end gap-10 lg:grid-cols-[1.15fr_0.85fr]"
+          >
+            <div>
+              <p className="text-2xl font-bold text-white sm:text-3xl">
+                <Typewriter
+                  phrases={[
+                    profile.itRole,
+                    'Microsoft 365 Administrator',
+                    'Active Directory · Entra ID',
+                    'Network & Backup Operations',
+                  ]}
+                />
+              </p>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-sky-100/65">
+                Keeping identity, endpoints, networks and backups running — quietly,
+                securely, and documented. Windows Server and Microsoft 365 administration
+                with a security-first mindset.
+              </p>
+              <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-sky-100/50">
+                <span className="inline-flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-cyan-300" /> {profile.location}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-cyan-300" /> Security+ in progress
+                </span>
+              </p>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <a
+                  href="#contact"
+                  onClick={scrollTo('contact')}
+                  className="rounded-full bg-gradient-to-r from-cyan-300 to-blue-500 px-7 py-3.5 text-sm font-black text-[#02101f] shadow-[0_14px_40px_rgba(34,211,238,0.35)] transition-transform hover:scale-[1.03]"
+                >
+                  Let&apos;s talk
+                </a>
+                {resume && (
+                  <a
+                    href={resume}
+                    download
+                    className="inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-white/[0.04] px-7 py-3.5 text-sm font-bold text-cyan-100 backdrop-blur transition-colors hover:bg-cyan-300/10"
+                  >
+                    <Download className="h-4 w-4" /> Download CV
+                  </a>
+                )}
+              </div>
             </div>
-            <div className="px-4 py-3">
-              <span className="text-emerald-100/45">INCIDENTS</span>
-              <span className="float-right font-bold text-amber-300">HANDLED</span>
-            </div>
-          </div>
+
+            <GlassCard className="p-6 sm:p-7">
+              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-cyan-300">
+                At a glance
+              </p>
+              <dl className="mt-5 grid grid-cols-3 gap-4 text-center">
+                {[
+                  [String(skills.length).padStart(2, '0'), 'Stacks'],
+                  [String(toolCount).padStart(2, '0'), 'Tools'],
+                  [String(projects.length).padStart(2, '0'), 'Cases'],
+                ].map(([value, label]) => (
+                  <div key={label} className="flex flex-col">
+                    <dd className="order-1 bg-gradient-to-b from-white to-cyan-300 bg-clip-text text-4xl font-black text-transparent">
+                      {value}
+                    </dd>
+                    <dt className="order-2 mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-sky-100/45">
+                      {label}
+                    </dt>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-6 space-y-2.5 border-t border-cyan-300/10 pt-5 text-sm">
+                {[
+                  ['Focus', 'AD · M365 · Network · Backup'],
+                  ['Cert path', 'Security+ (in progress)'],
+                  ['Status', 'Open to IT roles'],
+                ].map(([k, v]) => (
+                  <p key={k} className="flex items-baseline justify-between gap-4">
+                    <span className="text-sky-100/45">{k}</span>
+                    <span className="text-right font-semibold text-white">{v}</span>
+                  </p>
+                ))}
+              </div>
+            </GlassCard>
+          </motion.div>
         </motion.div>
       </section>
 
-      {/* ── PROFILE ─────────────────────────────────────────────── */}
-      <section id="about" className="scroll-mt-32 py-16">
-        <SectionHead index="02" cmd="cat profile.txt" title="Operator profile" />
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <motion.div {...fadeUp} className="border border-emerald-500/25 bg-[#070b09]/90 p-6 leading-relaxed text-emerald-100/70 sm:p-8">
-            <p>
-              System Administrator working across Windows Server, Active Directory and
-              Microsoft 365 — user and group management, Group Policy, DNS/DHCP, backups
-              and the daily operations that keep a company running.
-            </p>
-            <p className="mt-4">
-              Background in software engineering means scripts, automation and clean
-              documentation come naturally; current focus is infrastructure done properly,
-              with cybersecurity (SOC) study layered on top.
-            </p>
+      {/* ── ABOUT ────────────────────────────────────────────────── */}
+      <section id="about" className="scroll-mt-32 py-20">
+        <SectionHead index="01" kicker="About" title="The operator" />
+        <motion.div {...staggerParent} className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <motion.div variants={staggerChild}>
+            <GlassCard className="h-full p-7 leading-relaxed text-sky-100/70 sm:p-9">
+              <p className="text-lg text-sky-50/90">
+                System Administrator working across Windows Server, Active Directory and
+                Microsoft 365 — user and group management, Group Policy, DNS/DHCP, backups
+                and the daily operations that keep a company running.
+              </p>
+              <p className="mt-4">
+                A background in software engineering means scripts, automation and clean
+                documentation come naturally; the current focus is infrastructure done
+                properly, with cybersecurity (SOC) study layered on top.
+              </p>
+            </GlassCard>
           </motion.div>
-          <motion.dl {...fadeUp} className="border border-emerald-500/25 bg-[#070b09]/90 text-sm">
-            {[
-              ['OPERATOR', profile.name],
-              ['ROLE', profile.itRole],
-              ['BASE', profile.location],
-              ['FOCUS', 'AD · M365 · Network · Backup'],
-              ['CERT PATH', 'Security+ (in progress)'],
-              ['STATUS', 'Open to IT roles'],
-            ].map(([k, v]) => (
-              <div key={k} className="flex items-baseline justify-between gap-4 border-b border-emerald-500/15 px-5 py-3.5 last:border-b-0">
-                <dt className="text-[11px] tracking-[0.2em] text-amber-400/90">{k}</dt>
-                <dd className="text-right font-bold text-emerald-50">{v}</dd>
-              </div>
-            ))}
-          </motion.dl>
-        </div>
+          <motion.div variants={staggerChild}>
+            <GlassCard className="h-full p-2">
+              <dl className="text-sm">
+                {[
+                  ['Name', profile.name],
+                  ['Role', profile.itRole],
+                  ['Base', profile.location],
+                  ['Focus', 'AD · M365 · Network · Backup'],
+                  ['Cert path', 'Security+ (in progress)'],
+                  ['Status', 'Open to IT roles'],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex items-baseline justify-between gap-4 border-b border-cyan-300/[0.08] px-5 py-4 last:border-b-0">
+                    <dt className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-300/90">{k}</dt>
+                    <dd className="text-right font-semibold text-white">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </GlassCard>
+          </motion.div>
+        </motion.div>
       </section>
 
-      {/* ── STACK ───────────────────────────────────────────────── */}
-      <section id="skills" className="scroll-mt-32 py-16">
-        <SectionHead index="03" cmd="systemctl list-units --stack" title="Loaded modules" />
-        <div className="grid gap-6 md:grid-cols-2">
+      {/* ── STACK ────────────────────────────────────────────────── */}
+      <section id="skills" className="scroll-mt-32 py-20">
+        <SectionHead index="02" kicker="Stack" title="What I run" />
+        <motion.div {...staggerParent} className="grid gap-6 md:grid-cols-2">
           {skills.map((group, gi) => (
-            <motion.div
-              key={group.id ?? group.category}
-              {...fadeUp}
-              transition={{ ...fadeUp.transition, delay: gi * 0.06 }}
-              className="border border-emerald-500/25 bg-[#070b09]/90"
-            >
-              <div className="flex items-center justify-between border-b border-emerald-500/20 px-5 py-3">
-                <h3 className="text-sm font-black uppercase tracking-[0.16em] text-emerald-50">
-                  <span className="mr-2 text-amber-400">[{String(gi + 1).padStart(2, '0')}]</span>
-                  {group.category}
-                </h3>
-                <span className="text-[10px] tracking-[0.18em] text-emerald-400">● ACTIVE</span>
-              </div>
-              <ul className="grid gap-x-6 px-5 py-4 text-sm sm:grid-cols-2">
-                {group.skills.map((skill) => (
-                  <li key={skill} className="flex items-baseline gap-2 py-1.5 text-emerald-100/75">
-                    <span className="text-emerald-400">[+]</span> {skill}
-                  </li>
-                ))}
-              </ul>
+            <motion.div key={group.id ?? group.category} variants={staggerChild}>
+              <GlassCard className="group h-full p-7">
+                <div className="flex items-start justify-between gap-4">
+                  <h3 className="text-xl font-extrabold text-white">{group.category}</h3>
+                  <span className="bg-gradient-to-b from-cyan-300/60 to-blue-600/20 bg-clip-text text-4xl font-black leading-none text-transparent">
+                    {String(gi + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {group.skills.map((skill) => (
+                    <li
+                      key={skill}
+                      className="rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-3.5 py-1.5 text-[13px] font-medium text-sky-100/85 transition-colors hover:border-cyan-300/60 hover:text-white"
+                    >
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+              </GlassCard>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </section>
 
-      {/* ── CASES ───────────────────────────────────────────────── */}
-      <section id="projects" className="scroll-mt-32 py-16">
-        <SectionHead index="04" cmd="ls ./case-files" title="Case files" />
+      {/* ── WORK ─────────────────────────────────────────────────── */}
+      <section id="projects" className="scroll-mt-32 py-20">
+        <SectionHead index="03" kicker="Work" title="Case files" />
         {projects.length === 0 ? (
-          <ItEmptyProjects />
+          <motion.div {...blurReveal}>
+            <ItEmptyProjects />
+          </motion.div>
         ) : (
           <>
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            <motion.div {...staggerParent} className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {projects.slice(0, 6).map((p) => (
                 <ItProjectCard key={p.id} project={p} />
               ))}
-            </div>
-            <div className="mt-8">
+            </motion.div>
+            <motion.div {...blurReveal} className="mt-10">
               <Link
                 to="/projects"
-                className="inline-flex items-center gap-2 border border-emerald-500/50 px-6 py-3 text-xs font-black uppercase tracking-[0.18em] text-emerald-300 transition-colors hover:bg-emerald-400 hover:text-black"
+                className="inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-white/[0.04] px-7 py-3.5 text-sm font-bold text-cyan-100 backdrop-blur transition-colors hover:bg-cyan-300 hover:text-[#02101f]"
               >
                 View all case files <ArrowRight className="h-4 w-4" />
               </Link>
-            </div>
+            </motion.div>
           </>
         )}
       </section>
 
-      {/* ── OPS AREAS ───────────────────────────────────────────── */}
-      <section id="experience" className="scroll-mt-32 py-16">
-        <SectionHead index="05" cmd="tail -f operations.log" title="Operating areas" />
-        <div className="border border-emerald-500/25 bg-[#070b09]/90">
-          {OPS_AREAS.map((area, i) => (
-            <motion.div
-              key={area.n}
-              {...fadeUp}
-              transition={{ ...fadeUp.transition, delay: i * 0.05 }}
-              className="grid gap-2 border-b border-emerald-500/15 px-6 py-6 last:border-b-0 sm:grid-cols-[80px_260px_1fr] sm:gap-6"
-            >
-              <span className="text-2xl font-black text-emerald-500/50">{area.n}</span>
-              <h3 className="font-black uppercase tracking-wide text-emerald-50">{area.title}</h3>
-              <p className="text-sm leading-relaxed text-emerald-100/65">{area.body}</p>
+      {/* ── OPS AREAS ────────────────────────────────────────────── */}
+      <section id="experience" className="scroll-mt-32 py-20">
+        <SectionHead index="04" kicker="Operations" title="Where I operate" />
+        <motion.div {...staggerParent} className="grid gap-6 sm:grid-cols-2">
+          {OPS_AREAS.map((area) => (
+            <motion.div key={area.n} variants={staggerChild}>
+              <GlassCard className="group relative h-full overflow-hidden p-7 sm:p-8">
+                <span
+                  aria-hidden
+                  className="it-outline-text pointer-events-none absolute -right-2 -top-5 select-none text-8xl font-black leading-none transition-transform duration-500 group-hover:-translate-y-1"
+                >
+                  {area.n}
+                </span>
+                <h3 className="relative text-xl font-extrabold text-white">{area.title}</h3>
+                <p className="relative mt-3 max-w-md text-sm leading-relaxed text-sky-100/60">
+                  {area.body}
+                </p>
+              </GlassCard>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </section>
 
-      {/* ── CONTACT ─────────────────────────────────────────────── */}
-      <section id="contact" className="scroll-mt-32 py-16 pb-24">
-        <SectionHead index="06" cmd="./contact --open" title="Open a ticket" />
-        <div className="grid gap-6 md:grid-cols-3">
+      {/* ── CONTACT ──────────────────────────────────────────────── */}
+      <section id="contact" className="scroll-mt-32 py-20 pb-28">
+        <SectionHead index="05" kicker="Contact" title="Start a conversation" />
+        <motion.div {...staggerParent} className="grid gap-6 md:grid-cols-3">
           {[
-            {
-              icon: Mail, label: 'EMAIL', value: profile.email,
-              href: `mailto:${profile.email}`,
-            },
+            { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
             ...(profile.phone
-              ? [{ icon: Phone, label: 'PHONE', value: profile.phone, href: `tel:${profile.phone.replace(/\s/g, '')}` }]
+              ? [{ icon: Phone, label: 'Phone', value: profile.phone, href: `tel:${profile.phone.replace(/\s/g, '')}` }]
               : []),
-            {
-              icon: MapPin, label: 'LOCATION', value: profile.location,
-              href: profile.social.linkedin,
-            },
+            { icon: MapPin, label: 'Location · LinkedIn', value: profile.location, href: profile.social.linkedin },
           ].map(({ icon: Icon, label, value, href }) => (
             <motion.a
               key={label}
-              {...fadeUp}
+              variants={staggerChild}
               href={href}
               {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
-              className="group border border-emerald-500/25 bg-[#070b09]/90 p-6 transition-colors hover:border-amber-400/70"
+              className="group block"
             >
-              <Icon className="h-6 w-6 text-emerald-400 transition-colors group-hover:text-amber-300" />
-              <p className="mt-4 text-[11px] tracking-[0.22em] text-amber-400/90">{label}</p>
-              <p className="mt-1 break-all font-bold text-emerald-50">{value}</p>
+              <GlassCard className="h-full p-7">
+                <div className="flex items-start justify-between">
+                  <span className="rounded-2xl bg-gradient-to-br from-cyan-300/25 to-blue-600/25 p-3">
+                    <Icon className="h-6 w-6 text-cyan-200" />
+                  </span>
+                  <ArrowUpRight className="h-5 w-5 text-cyan-300/60 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-cyan-200" />
+                </div>
+                <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.24em] text-cyan-300">{label}</p>
+                <p className="mt-1.5 break-all text-lg font-bold text-white">{value}</p>
+              </GlassCard>
             </motion.a>
           ))}
-        </div>
-        <motion.p {...fadeUp} className="mt-8 text-sm text-emerald-100/55">
-          <span className="text-amber-400">$</span> response_time --expected{' '}
-          <span className="text-emerald-300">"within one business day"</span>
-          <span className="it-cursor ml-2 text-emerald-300">▊</span>
+        </motion.div>
+        <motion.p {...blurReveal} className="mt-10 text-sm text-sky-100/50">
+          Usually replies within one business day.
         </motion.p>
       </section>
     </div>
