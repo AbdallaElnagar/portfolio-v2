@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import {
   ArrowRight, ArrowUpRight, Download, Mail, MapPin, Phone, ShieldCheck,
 } from 'lucide-react';
@@ -119,10 +120,14 @@ export default function ItHome() {
   const first = profile.name.split(' ')[0];
   const rest = profile.name.split(' ').slice(1).join(' ');
 
+  const heroRef = useRef<HTMLElement>(null);
   const { scrollY } = useScroll();
-  const heroY = useTransform(scrollY, [0, 700], [0, 130]);
+  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const ghostX = useTransform(scrollY, [0, 900], [0, -140]);
-  const heroOpacity = useTransform(scrollY, [0, 620], [1, 0.25]);
+  const photoY = useSpring(useTransform(heroProgress, [0, 1], [0, -90]), { stiffness: 60, damping: 20 });
+  const photoRotate = useTransform(heroProgress, [0, 1], [0, -3]);
+  const imgY = useTransform(heroProgress, [0, 1], ['-6%', '6%']);
+  const glowScale = useTransform(heroProgress, [0, 1], [1, 1.25]);
 
   const scrollTo = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -132,136 +137,62 @@ export default function ItHome() {
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6">
       {/* ── HERO ─────────────────────────────────────────────────── */}
-      <section id="home" className="relative pb-24 pt-10 lg:pt-16">
-        <motion.div
-          aria-hidden
-          style={{ x: ghostX }}
-          className="it-outline-text pointer-events-none absolute -top-6 left-0 select-none whitespace-nowrap text-[19vw] font-black uppercase leading-none tracking-tighter"
-        >
-          Systems
-        </motion.div>
-
-        <motion.div style={{ y: heroY, opacity: heroOpacity }} className="relative">
-          <motion.p
-            initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.32em] text-cyan-300"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-300 opacity-70" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-300" />
-            </span>
-            IT / Systems — {profile.location}
-          </motion.p>
-
-          <h1 className="mt-6 font-black uppercase leading-[0.88] tracking-tighter">
-            <motion.span
-              initial={{ opacity: 0, y: 60, filter: 'blur(12px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              transition={{ duration: 0.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="block text-[17vw] text-white sm:text-8xl lg:text-[9.5rem]"
-            >
-              {first}
-            </motion.span>
-            <motion.span
-              initial={{ opacity: 0, y: 60, filter: 'blur(12px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              transition={{ duration: 0.85, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="block bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-600 bg-clip-text text-[17vw] text-transparent drop-shadow-[0_0_35px_rgba(34,211,238,0.35)] sm:text-8xl lg:text-[9.5rem]"
-            >
-              {rest}
-            </motion.span>
-          </h1>
-
-          <motion.div
-            initial={{ opacity: 0, y: 26, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.8, delay: 0.38, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-8 grid items-end gap-10 lg:grid-cols-[1.15fr_0.85fr]"
-          >
-            <div>
-              <p className="text-2xl font-bold text-white sm:text-3xl">
-                <Typewriter
-                  phrases={[
-                    profile.itRole,
-                    'Microsoft 365 Administrator',
-                    'Active Directory · Entra ID',
-                    'Network & Backup Operations',
-                  ]}
-                />
-              </p>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-sky-100/65">
-                Keeping identity, endpoints, networks and backups running — quietly,
-                securely, and documented. Windows Server and Microsoft 365 administration
-                with a security-first mindset.
-              </p>
-              <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-sky-100/50">
-                <span className="inline-flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-cyan-300" /> {profile.location}
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-cyan-300" /> SOC
-                </span>
+      <section ref={heroRef} id="home" className="relative pb-20 pt-10 lg:pt-14">
+        <motion.div aria-hidden style={{ x: ghostX }} className="it-outline-text pointer-events-none absolute -top-6 left-0 select-none whitespace-nowrap text-[19vw] font-black uppercase leading-none tracking-tighter">Systems</motion.div>
+        <div className="relative grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
+          <div className="min-w-0">
+            <motion.p initial={{opacity:0,y:18,filter:'blur(8px)'}} animate={{opacity:1,y:0,filter:'blur(0px)'}} transition={{duration:.7}} className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.32em] text-cyan-300">
+              <span className="relative flex h-2 w-2"><span className="absolute h-full w-full animate-ping rounded-full bg-cyan-300 opacity-70"/><span className="relative h-2 w-2 rounded-full bg-cyan-300"/></span>
+              IT / Systems — {profile.location}
+            </motion.p>
+            <h1 className="mt-6 font-black uppercase leading-[0.88] tracking-tighter">
+              <motion.span initial={{opacity:0,y:60,filter:'blur(12px)'}} animate={{opacity:1,y:0,filter:'blur(0px)'}} transition={{duration:.85,delay:.08}} className="block text-[16vw] text-white sm:text-8xl lg:text-[7.8rem] xl:text-[8.8rem]">{first}</motion.span>
+              <motion.span initial={{opacity:0,y:60,filter:'blur(12px)'}} animate={{opacity:1,y:0,filter:'blur(0px)'}} transition={{duration:.85,delay:.2}} className="block bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-600 bg-clip-text text-[16vw] text-transparent drop-shadow-[0_0_35px_rgba(34,211,238,0.35)] sm:text-8xl lg:text-[7.8rem] xl:text-[8.8rem]">{rest}</motion.span>
+            </h1>
+            <motion.div initial={{opacity:0,y:26}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:.38}} className="mt-8">
+              <p className="min-h-[2.5rem] text-2xl font-bold text-white sm:text-3xl"><Typewriter phrases={[profile.itRole,'Microsoft 365 Administrator','Active Directory · Entra ID','Network & Backup Operations']} /></p>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-sky-100/65">Keeping identity, endpoints, networks and backups running — quietly, securely, and documented. Windows Server and Microsoft 365 administration with a security-first mindset.</p>
+              <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-sky-100/50">
+                <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-cyan-300"/>{profile.location}</span>
+                <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-cyan-300"/>SOC</span>
               </p>
               <div className="mt-9 flex flex-wrap gap-3">
-                <a
-                  href="#contact"
-                  onClick={scrollTo('contact')}
-                  className="rounded-full bg-gradient-to-r from-cyan-300 to-blue-500 px-7 py-3.5 text-sm font-black text-[#02101f] shadow-[0_14px_40px_rgba(34,211,238,0.35)] transition-transform hover:scale-[1.03]"
-                >
-                  Let&apos;s talk
-                </a>
-                {resume && (
-                  <a
-                    href={resume}
-                    download
-                    className="inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-white/[0.04] px-7 py-3.5 text-sm font-bold text-cyan-100 backdrop-blur transition-colors hover:bg-cyan-300/10"
-                  >
-                    <Download className="h-4 w-4" /> Download CV
-                  </a>
-                )}
+                <a href="#contact" onClick={scrollTo('contact')} className="rounded-full bg-gradient-to-r from-cyan-300 to-blue-500 px-7 py-3.5 text-sm font-black text-[#02101f] shadow-[0_14px_40px_rgba(34,211,238,0.35)] transition-transform hover:scale-[1.03]">Let&apos;s talk</a>
+                <a href={resume} download className="inline-flex items-center gap-2 rounded-full border border-cyan-300/40 bg-white/[0.04] px-7 py-3.5 text-sm font-bold text-cyan-100 backdrop-blur hover:bg-cyan-300/10"><Download className="h-4 w-4"/>Download CV</a>
               </div>
-            </div>
-
-            <motion.div initial={{opacity:0,y:40,rotate:2}} animate={{opacity:1,y:0,rotate:0}} transition={{duration:1,delay:0.4}} whileHover={{scale:1.02,rotate:-1}} className="relative overflow-hidden rounded-[2rem] border border-cyan-300/30 shadow-[0_0_60px_rgba(56,189,248,0.25)]">
-              <img src="/images/abdalla.jpg" alt="Abdalla Elnagar" className="h-[420px] w-full object-cover object-top" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent" />
             </motion.div>
-            <GlassCard className="p-6 sm:p-7">
-              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-cyan-300">
-                At a glance
-              </p>
-              <dl className="mt-5 grid grid-cols-3 gap-4 text-center">
-                {[
-                  [String(skills.length).padStart(2, '0'), 'Stacks'],
-                  [String(toolCount).padStart(2, '0'), 'Tools'],
-                  [String(projects.length).padStart(2, '0'), 'Cases'],
-                ].map(([value, label]) => (
-                  <div key={label} className="flex flex-col">
-                    <dd className="order-1 bg-gradient-to-b from-white to-cyan-300 bg-clip-text text-4xl font-black text-transparent">
-                      {value}
-                    </dd>
-                    <dt className="order-2 mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-sky-100/45">
-                      {label}
-                    </dt>
-                  </div>
+          </div>
+          <motion.div style={{y:photoY,rotate:photoRotate}} className="relative mx-auto w-full max-w-[420px] lg:max-w-none">
+            <motion.div aria-hidden style={{scale:glowScale}} className="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-cyan-400/35 via-blue-600/20 to-transparent blur-2xl"/>
+            <motion.div aria-hidden animate={{rotate:360}} transition={{duration:14,repeat:Infinity,ease:'linear'}} className="absolute -inset-[3px] rounded-[2.1rem] bg-[conic-gradient(from_0deg,transparent_0deg,#22d3ee_70deg,transparent_140deg,#2563eb_220deg,transparent_300deg)] opacity-80"/>
+            <motion.div initial={{opacity:0,y:70,scale:.96,filter:'blur(10px)'}} whileInView={{opacity:1,y:0,scale:1,filter:'blur(0px)'}} viewport={{once:false,amount:.35}} transition={{duration:1,ease:[0.16,1,0.3,1]}} whileHover={{scale:1.015}} className="relative overflow-hidden rounded-[2rem] border border-cyan-300/30 bg-[#020617] shadow-[0_30px_90px_rgba(0,0,0,0.65),0_0_60px_rgba(56,189,248,0.25)]">
+              <motion.div animate={{y:[0,-10,0]}} transition={{duration:5,repeat:Infinity,ease:'easeInOut'}} className="relative aspect-[4/5] max-h-[560px] w-full overflow-hidden sm:aspect-[3/3.4]">
+                <motion.img style={{y:imgY}} src="/images/abdalla.jpg" alt="Abdalla Elnagar" className="absolute inset-0 h-[112%] w-full scale-[1.08] object-cover object-[50%_18%]"/>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#020617]/95 via-transparent to-cyan-300/10"/>
+                <motion.div initial={{opacity:0,y:20}} whileInView={{opacity:1,y:0}} viewport={{once:false}} transition={{delay:.35,duration:.7}} className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4">
+                  <div><p className="text-[10px] font-bold uppercase tracking-[0.28em] text-cyan-300">System Administrator</p><p className="mt-1 text-xl font-black text-white">Alsafa Contracting</p></div>
+                  <span className="rounded-full border border-cyan-300/40 bg-black/40 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-cyan-200 backdrop-blur">SOC</span>
+                </motion.div>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        </div>
+        <motion.div initial={{opacity:0,y:40}} whileInView={{opacity:1,y:0}} viewport={{once:false,amount:.4}} transition={{duration:.8}} className="relative mt-14">
+          <GlassCard className="p-6 sm:p-7">
+            <div className="grid items-center gap-6 md:grid-cols-[auto_1fr]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-cyan-300">At a glance</p>
+              <dl className="grid grid-cols-3 gap-4 text-center">
+                {[[String(skills.length).padStart(2,'0'),'Stacks'],[String(toolCount).padStart(2,'0'),'Tools'],[String(projects.length).padStart(2,'0'),'Cases']].map(([value,label])=>(
+                  <div key={label} className="flex flex-col"><dd className="order-1 bg-gradient-to-b from-white to-cyan-300 bg-clip-text text-4xl font-black text-transparent">{value}</dd><dt className="order-2 mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-sky-100/45">{label}</dt></div>
                 ))}
               </dl>
-              <div className="mt-6 space-y-2.5 border-t border-cyan-300/10 pt-5 text-sm">
-                {[
-                  ['Focus', 'AD · M365 · Network · Backup'],
-                  ['Focus', 'SOC'],
-                  ['Status', 'Open to IT roles'],
-                ].map(([k, v]) => (
-                  <p key={k} className="flex items-baseline justify-between gap-4">
-                    <span className="text-sky-100/45">{k}</span>
-                    <span className="text-right font-semibold text-white">{v}</span>
-                  </p>
-                ))}
-              </div>
-            </GlassCard>
-          </motion.div>
+            </div>
+            <div className="mt-6 grid gap-3 border-t border-cyan-300/10 pt-5 text-sm sm:grid-cols-3">
+              {[['Focus','AD · M365 · Network · Backup'],['Focus','SOC'],['Status','Open to IT roles']].map(([k,v],i)=>(
+                <p key={i} className="flex justify-between gap-4 sm:block"><span className="text-sky-100/45">{k}</span><span className="font-semibold text-white sm:mt-1 sm:block">{v}</span></p>
+              ))}
+            </div>
+          </GlassCard>
         </motion.div>
       </section>
 
