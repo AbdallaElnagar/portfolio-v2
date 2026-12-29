@@ -19,8 +19,18 @@ const ContactSection = () => {
     e.preventDefault();
     setIsSubmitting(true);
 
+    const openMailFallback = () => {
+      const subject = encodeURIComponent(formData.subject || 'Portfolio message');
+      const body = encodeURIComponent(
+        `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`,
+      );
+      window.location.href = `mailto:${personalInfo.email}?subject=${subject}&body=${body}`;
+      toast.success('Opening your email app to send the message.');
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    };
+
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 seconds timeout
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
 
     try {
       const response = await fetch(`https://formsubmit.co/ajax/${personalInfo.email}`, {
@@ -36,7 +46,8 @@ const ContactSection = () => {
           subject: formData.subject,
           message: formData.message,
           _subject: `New Portfolio Message: ${formData.subject}`,
-          _captcha: 'false'
+          _captcha: 'false',
+          _template: 'table',
         }),
       });
 
@@ -46,15 +57,11 @@ const ContactSection = () => {
         toast.success('Message sent successfully!');
         setFormData({ name: '', email: '', subject: '', message: '' });
       } else {
-        toast.error('Message failed. Please try again.');
+        openMailFallback();
       }
-    } catch (error: any) {
+    } catch {
       clearTimeout(timeoutId);
-      if (error.name === 'AbortError') {
-        toast.error('Request timed out. Please check your connection.');
-      } else {
-        toast.error('Network error. Please check your internet connection.');
-      }
+      openMailFallback();
     } finally {
       setIsSubmitting(false);
     }
@@ -289,7 +296,7 @@ const ContactSection = () => {
                   isSubmitting ? 'opacity-70 cursor-not-allowed' : ''
                 }`}
               >
-                <span>{isSubmitting ? 'Transmitting...' : 'Transmit Signal'}</span>
+                <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
                 <Send className="w-3.5 h-3.5 text-dark-950" />
               </motion.button>
             </form>
