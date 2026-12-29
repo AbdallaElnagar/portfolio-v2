@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { personalInfo, stats } from '../../data/portfolioData';
-import { Monitor, Server, Database, Cloud, Download, Cpu, Radio } from 'lucide-react';
+import { Monitor, Server, Database, Cloud, Download } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 const AboutSection = () => {
@@ -159,7 +159,7 @@ const AboutSection = () => {
 
               {/* Console Telemetry Ping */}
               <div className="absolute -bottom-8 bg-[#000000]/60 border border-white/10 px-4 py-1.5 rounded-full flex items-center gap-2 backdrop-blur-md shadow-lg z-30">
-                <Radio className="w-3.5 h-3.5 text-primary animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-primary" />
                 <span className="text-[9px] text-[#e0f2fe] font-bold uppercase tracking-widest font-mono">GMDware · Full Stack</span>
               </div>
 
@@ -176,7 +176,6 @@ const AboutSection = () => {
           >
             <motion.div variants={itemVariants}>
               <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-widest mb-3 font-mono">
-                <Cpu className="w-4.5 h-4.5 text-primary animate-spin" style={{ animationDuration: '10s' }} />
                 Professional Profile
               </div>
               <h3 className="text-3xl sm:text-4xl font-black mb-4 text-white leading-tight">

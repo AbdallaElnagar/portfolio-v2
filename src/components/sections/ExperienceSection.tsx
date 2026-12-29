@@ -5,7 +5,7 @@ import {
   CalendarIcon,
   MapPinIcon,
 } from '@heroicons/react/24/outline';
-import { Rocket, Orbit } from 'lucide-react';
+import { Download } from 'lucide-react';
 
 const ExperienceSection = () => {
   const formatDate = (dateString: string | null) => {
@@ -95,7 +95,6 @@ const ExperienceSection = () => {
                       {exp.position}
                     </h3>
                     <div className="flex items-center gap-2 text-primary font-bold mb-2.5 text-xs sm:text-sm uppercase tracking-wider font-mono">
-                      <Rocket className="w-4 h-4 text-primary animate-pulse" />
                       <span>{exp.company}</span>
                     </div>
                     <div className="flex flex-wrap gap-4 text-[10px] sm:text-xs text-gray-400 font-medium font-mono">
@@ -178,7 +177,7 @@ const ExperienceSection = () => {
             download
             className="inline-flex items-center gap-2.5 btn-primary px-8 py-4 text-xs font-bold uppercase tracking-widest shadow-lg shadow-primary/20 hover:shadow-primary/45 rounded-xl font-mono text-dark-950"
           >
-            <Orbit className="w-5 h-5 text-dark-950 animate-spin" style={{ animationDuration: '6s' }} />
+            <Download className="w-5 h-5 text-dark-950" />
             <span>Download CV</span>
           </a>
         </motion.div>

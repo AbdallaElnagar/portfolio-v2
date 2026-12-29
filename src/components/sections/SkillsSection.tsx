@@ -131,7 +131,7 @@ const SkillsSection = () => {
                 }}
                 className="w-20 h-20 rounded-full bg-gradient-to-tr from-cyan-500 to-indigo-950 flex items-center justify-center border border-white/10"
               >
-                <Cpu className="w-8 h-8 text-white animate-pulse" />
+                <span className="text-white font-black text-sm tracking-widest">SKILLS</span>
               </motion.div>
               <div className="absolute -bottom-9 w-32 text-[9px] font-bold text-cyan-500/70 uppercase tracking-widest font-mono">
                 SKILLS
@@ -433,7 +433,7 @@ const SkillsSection = () => {
             >
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-xl border border-cyan-500/20 bg-cyan-500/10">
-                  <Cpu className="w-5 h-5 text-cyan-400" />
+                  
                 </div>
                 <span className="font-bold text-white uppercase text-sm tracking-widest font-mono">Additional Skills</span>
               </div>

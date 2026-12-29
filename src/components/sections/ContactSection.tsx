@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { personalInfo } from '../../data/portfolioData';
 import { EnvelopeIcon, PhoneIcon, MapPinIcon } from '@heroicons/react/24/outline';
 import { Github, Linkedin, Twitter } from '../common/BrandIcons';
-import { Radio, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const ContactSection = () => {
@@ -210,7 +210,7 @@ const ContactSection = () => {
               {/* Status Header */}
               <div className="flex items-center justify-between pb-4 border-b border-white/5 mb-2 relative z-20">
                 <div className="flex items-center gap-2">
-                  <Radio className="w-4.5 h-4.5 text-green-400 animate-pulse" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-green-400" />
                   <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest font-mono">AVAILABLE</span>
                 </div>
                 <span className="text-[9px] text-gray-500 font-mono">RESPONSE: PROMPT</span>
