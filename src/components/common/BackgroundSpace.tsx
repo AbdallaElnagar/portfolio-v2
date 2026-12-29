@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Calm starfield: few faint stars, very slow drift, gentle twinkle.
- * No scroll warp, no mouse repulsion, no fast motion.
+ * Calm, fuller starfield: slow drift, gentle twinkle, and soft mouse parallax.
+ * No scroll warp or fast motion; density adapts to viewport size.
  */
 export const BackgroundSpace = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -16,19 +16,21 @@ export const BackgroundSpace = () => {
     let W = 0;
     let H = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    interface Star { x: number; y: number; r: number; baseOpacity: number; phase: number; phaseSpeed: number; driftX: number; driftY: number; cyan: boolean; }
+    interface Star { x: number; y: number; r: number; baseOpacity: number; phase: number; phaseSpeed: number; driftX: number; driftY: number; depth: number; cyan: boolean; }
     let stars: Star[] = [];
     const init = () => {
-      const count = W < 768 ? 45 : 90;
+      const areaCount = Math.round((W * H) / 9000);
+      const count = W < 768 ? Math.min(120, Math.max(80, areaCount)) : Math.min(260, Math.max(170, areaCount));
       stars = Array.from({ length: count }, () => ({
         x: Math.random() * W,
         y: Math.random() * H,
-        r: Math.random() * 1.1 + 0.3,
-        baseOpacity: Math.random() * 0.3 + 0.12,
+        r: Math.random() * 1.25 + 0.35,
+        baseOpacity: Math.random() * 0.38 + 0.16,
         phase: Math.random() * Math.PI * 2,
         phaseSpeed: Math.random() * 0.004 + 0.0015,
         driftX: (Math.random() - 0.5) * 0.03,
         driftY: (Math.random() - 0.5) * 0.02,
+        depth: Math.random() * 0.8 + 0.2,
         cyan: Math.random() > 0.88,
       }));
     };
@@ -43,10 +45,23 @@ export const BackgroundSpace = () => {
     };
     resize();
     window.addEventListener('resize', resize);
+    let targetX = 0;
+    let targetY = 0;
+    let mouseX = 0;
+    let mouseY = 0;
+    const onMouseMove = (event: MouseEvent) => {
+      targetX = (event.clientX / Math.max(W, 1) - 0.5) * 2;
+      targetY = (event.clientY / Math.max(H, 1) - 0.5) * 2;
+    };
+    const onMouseLeave = () => { targetX = 0; targetY = 0; };
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onMouseLeave);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const draw = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
+      mouseX += (targetX - mouseX) * 0.035;
+      mouseY += (targetY - mouseY) * 0.035;
       for (const s of stars) {
         if (!reduced) {
           s.phase += s.phaseSpeed;
@@ -60,7 +75,9 @@ export const BackgroundSpace = () => {
         ctx.globalAlpha = s.baseOpacity * (0.75 + 0.25 * Math.sin(s.phase));
         ctx.fillStyle = s.cyan ? '#a5e3ff' : '#ffffff';
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        const offsetX = reduced ? 0 : -mouseX * 14 * s.depth;
+        const offsetY = reduced ? 0 : -mouseY * 10 * s.depth;
+        ctx.arc(s.x + offsetX, s.y + offsetY, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -70,6 +87,8 @@ export const BackgroundSpace = () => {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('mousemove', onMouseMove);
+      document.documentElement.removeEventListener('mouseleave', onMouseLeave);
     };
   }, []);
 
