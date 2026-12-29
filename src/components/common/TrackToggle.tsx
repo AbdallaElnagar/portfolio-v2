@@ -13,10 +13,10 @@ const options: { value: Track; label: string; icon: any }[] = [
  * variant="cinematic" — glass pill switch used in the IT floating nav.
  * Switching track swaps the entire identity (layout, theme, sections).
  */
-export default function TrackToggle({ variant = 'space' }: { variant?: 'space' | 'cinematic' }) {
+export default function TrackToggle({ variant = 'space' }: { variant?: 'space' | 'cinematic' | 'compact' }) {
   const { track, setTrack } = usePortfolio();
 
-  if (variant === 'cinematic') {
+  if (variant === 'cinematic' || variant === 'compact') {
     return (
       <div
         className="inline-flex items-center gap-1 rounded-full border border-cyan-300/25 bg-white/[0.05] p-1 backdrop-blur"
@@ -37,7 +37,7 @@ export default function TrackToggle({ variant = 'space' }: { variant?: 'space' |
             >
               {active && (
                 <motion.span
-                  layoutId="itTrackPill"
+                  layoutId={variant === 'compact' ? 'swTrackPill' : 'itTrackPill'}
                   className="absolute inset-0 rounded-full bg-gradient-to-r from-cyan-300 to-blue-500"
                   transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                 />

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
+import TrackToggle from '../common/TrackToggle';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -173,8 +174,10 @@ const Header = () => {
           })}
         </div>
 
+        <div className="flex items-center gap-2">
+          <TrackToggle variant="compact" />
         {/* Console CTA Button */}
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
           <Link
             to="/#contact"
             onClick={(e) => handleNavClick(e as any, '/#contact', 'contact')}
@@ -183,6 +186,7 @@ const Header = () => {
             <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-primary to-cosmicBlue opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <span className="text-primary group-hover:text-dark-950 transition-colors relative z-10">Let's Talk</span>
           </Link>
+        </div>
         </div>
 
         {/* Mobile menu button */}

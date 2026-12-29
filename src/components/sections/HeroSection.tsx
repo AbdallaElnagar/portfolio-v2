@@ -1,6 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePortfolio } from '../../context/PortfolioContext';
-import TrackToggle from '../common/TrackToggle';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -123,7 +122,6 @@ const HeroSection = () => {
       <div className="relative container mx-auto px-6 sm:px-8 lg:px-12" style={{ zIndex: 2 }}>
         <div className="max-w-2xl xl:max-w-3xl flex flex-col items-start">
 
-          <div className="mb-7"><TrackToggle /></div>
 
           {/* Name */}
           <motion.h1
