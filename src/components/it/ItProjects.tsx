@@ -27,7 +27,7 @@ export function ItProjectsPage() {
         <GlitchHeading
           as="h1"
           text="Case files"
-          className="mt-5 text-6xl font-black uppercase leading-[0.92] tracking-tight text-white sm:text-7xl"
+          className="mt-5 max-w-full break-words text-[clamp(2.4rem,13vw,4.5rem)] font-black uppercase leading-[0.95] tracking-tight text-white"
         />
         <p className="mt-5 max-w-2xl leading-relaxed text-sky-100/60">
           Infrastructure work, logged as cases: what was deployed, fixed or
@@ -108,7 +108,7 @@ export function ItProjectDetailPage() {
         <GlitchHeading
           as="h1"
           text="Not found"
-          className="text-5xl font-black uppercase tracking-tight text-white"
+          className="max-w-full break-words text-[clamp(2rem,11vw,3rem)] font-black uppercase tracking-tight text-white"
         />
         <p className="mt-4 text-sky-100/60">No case file exists with that ID.</p>
         <Link
@@ -140,7 +140,7 @@ export function ItProjectDetailPage() {
           {project.category || 'Systems'}
         </span>
       </p>
-      <h1 className="mt-5 text-5xl font-black leading-[0.98] tracking-tight text-white sm:text-6xl">
+      <h1 className="mt-5 max-w-full break-words text-[clamp(2rem,10.5vw,3.75rem)] font-black leading-[1] tracking-tight text-white">
         {project.title}
       </h1>
       <p className="mt-5 max-w-3xl text-lg leading-relaxed text-sky-100/65">

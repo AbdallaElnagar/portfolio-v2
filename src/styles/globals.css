@@ -219,7 +219,9 @@
 /* Glitch / slice heading: cyan + blue offset layers, clipped in slices */
 .it-glitch {
   position: relative;
-  display: inline-block;
+  display: block;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 .it-glitch::before,
 .it-glitch::after {

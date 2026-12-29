@@ -23,7 +23,7 @@ function SectionHead({ index, kicker, title }: { index: string; kicker: string; 
       </p>
       <GlitchHeading
         text={title}
-        className="mt-4 text-5xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-6xl"
+        className="mt-4 max-w-full break-words text-[clamp(1.85rem,9.6vw,3.75rem)] font-black uppercase leading-[0.98] tracking-tight text-white"
       />
     </motion.div>
   );
