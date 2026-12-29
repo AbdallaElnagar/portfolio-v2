@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePortfolio } from '../../context/PortfolioContext';
 import TrackToggle from '../common/TrackToggle';
-import { Sparkles, ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 const PHRASES = [
@@ -122,19 +122,6 @@ const HeroSection = () => {
       ═══════════════════════════════════════════════════════ */}
       <div className="relative container mx-auto px-6 sm:px-8 lg:px-12" style={{ zIndex: 2 }}>
         <div className="max-w-2xl xl:max-w-3xl flex flex-col items-start">
-
-          {/* Status badge */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.82 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 90, damping: 14, delay: 0.6 }}
-            className="mb-7"
-          >
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black font-mono tracking-[0.18em] uppercase border border-cyan-500/30 bg-black/60 text-cyan-400 backdrop-blur-sm">
-              <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-              Founder, GMDware · Full Stack Software Engineer
-            </span>
-          </motion.div>
 
           <div className="mb-7"><TrackToggle /></div>
 
