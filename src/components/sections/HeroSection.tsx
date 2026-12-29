@@ -53,9 +53,9 @@ const HeroSection = () => {
         }}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.65, filter: 'blur(22px)' }}
-          animate={{ opacity: 1, scale: 1,    filter: 'blur(0px)'  }}
-          transition={{ duration: 1.9, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 0.62, scale: 1 }}
+          transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
           className="relative w-full h-full"
         >
 
@@ -81,16 +81,14 @@ const HeroSection = () => {
             }}
           />
 
-          {/* ── Earth globe (Vibrant NASA Earth photograph) ─────────── */}
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 340, repeat: Infinity, ease: 'linear' }}
+          {/* ── Earth globe — static and subdued, no rotation ─────── */}
+          <div
             className="absolute inset-0 rounded-full overflow-hidden"
             style={{
               backgroundImage: 'url("/images/earth.jpg")',
               backgroundSize: '260%',
               backgroundPosition: 'center',
-              filter: 'saturate(1.35) brightness(1.05) contrast(1.05)',
+              filter: 'saturate(0.85) brightness(0.8) contrast(1.0)',
               /* inset shadow for night-side darkness */
               boxShadow: 'inset 16px -16px 80px rgba(0,0,0,0.70), inset -6px 6px 30px rgba(255,255,255,0.04)',
             }}

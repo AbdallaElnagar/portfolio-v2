@@ -47,7 +47,7 @@ function Shell() {
 
   return (
       <div className={`min-h-screen relative overflow-x-hidden ${isIt ? 'bg-[#020617]' : 'bg-black'}`}>
-        {/* Starfield belongs to the software identity only */}
+        {/* Calm static backdrop belongs to the software identity only */}
         {!isIt && <BackgroundSpace />}
         
         <Toaster
