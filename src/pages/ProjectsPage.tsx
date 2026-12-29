@@ -99,10 +99,10 @@ const SoftwareProjectsPage = () => {
           className="text-center mb-12 bg-transparent"
         >
           <h1 className="text-4xl md:text-5xl font-black mb-4">
-            Galaxy <span className="gradient-text">Missions</span>
+            All <span className="gradient-text">Projects</span>
           </h1>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto font-medium">
-            Explore the complete log coordinates of all full-stack applications and components.
+            Explore my full-stack applications, SaaS products, and software projects.
           </p>
         </motion.div>
 

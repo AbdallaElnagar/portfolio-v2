@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 
 const PHRASES = [
   'scalable web systems',
-  'robust backend engines',
+  'reliable backend APIs',
   'clean software architectures',
   'performant cloud solutions',
 ];
@@ -132,7 +132,7 @@ const HeroSection = () => {
           >
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] font-black font-mono tracking-[0.18em] uppercase border border-cyan-500/30 bg-black/60 text-cyan-400 backdrop-blur-sm">
               <Sparkles className="w-3.5 h-3.5 animate-pulse" />
-              SYSTEM ONLINE — ORBIT LOCK ACQUIRED
+              Founder, GMDware · Full Stack Software Engineer
             </span>
           </motion.div>
 
@@ -167,7 +167,7 @@ const HeroSection = () => {
             transition={{ delay: 1.05, duration: 0.5 }}
             className="flex flex-wrap items-center gap-x-2.5 text-[clamp(1rem,2vw,1.2rem)] text-gray-400 mb-5 max-w-xl"
           >
-            <span>Navigating</span>
+            <span>Building</span>
             <span className="relative inline-flex items-center h-[1.4em] min-w-[220px] sm:min-w-[280px] overflow-hidden">
               <AnimatePresence mode="wait">
                 <motion.span
@@ -191,8 +191,7 @@ const HeroSection = () => {
             transition={{ delay: 1.15, duration: 0.5 }}
             className="text-gray-400 text-[clamp(0.88rem,1.5vw,1rem)] leading-relaxed mb-10 max-w-md"
           >
-            Architecting full-stack systems, cloud deployments, and production-grade
-            backends — one commit at a time.
+            Founder of GMDware and a Full Stack Software Engineer building web platforms, SaaS products, and business systems for real users.
           </motion.p>
 
           {/* CTAs */}
@@ -208,7 +207,7 @@ const HeroSection = () => {
               onClick={scrollDown}
               className="btn-primary inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl text-[11px] font-black font-mono tracking-[0.18em] uppercase text-black group"
             >
-              Launch Sectors
+              View Projects
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </motion.button>
 
@@ -218,7 +217,7 @@ const HeroSection = () => {
               href="#contact"
               className="btn-outline inline-flex items-center justify-center px-8 py-3.5 rounded-xl text-[11px] font-black font-mono tracking-[0.18em] uppercase text-cyan-400 hover:text-white"
             >
-              Contact Command Deck
+              Contact Me
             </motion.a>
           </motion.div>
 
@@ -236,7 +235,7 @@ const HeroSection = () => {
               className="group inline-flex flex-col items-start gap-2 text-gray-600 hover:text-cyan-400 transition-colors"
             >
               <span className="text-[10px] font-black font-mono tracking-[0.22em] uppercase">
-                Initiate Descent
+                Scroll to projects
               </span>
               <div className="w-5 h-9 rounded-full border-2 border-current flex items-start justify-center pt-1.5">
                 <ChevronDown className="w-2.5 h-2.5 animate-bounce" />

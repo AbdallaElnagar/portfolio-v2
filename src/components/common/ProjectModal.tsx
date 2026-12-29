@@ -29,7 +29,7 @@ const ArchitectureDiagram = ({ project }: { project: Project }) => {
     <div className="p-5 rounded-2xl border border-white/5 bg-black/50 backdrop-blur-md overflow-hidden relative">
       <div className="flex items-center gap-2 mb-4">
         <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-        <span className="text-[9px] text-gray-500 font-bold uppercase tracking-widest font-mono">SYSTEM CONNECTIONS TELEMETRY</span>
+        <span className="text-[9px] text-gray-500 font-bold uppercase tracking-widest font-mono">SYSTEM ARCHITECTURE</span>
       </div>
 
       <div className="relative w-full overflow-x-auto py-2">
@@ -65,14 +65,14 @@ const ArchitectureDiagram = ({ project }: { project: Project }) => {
                 <Server className="w-4.5 h-4.5 text-green-400" />
               </div>
               <span className="text-[9px] text-white font-bold mt-2 uppercase tracking-widest font-mono truncate max-w-full">{backendName}</span>
-              <span className="text-[7px] text-gray-500 font-mono mt-0.5 uppercase">Gateway API</span>
+              <span className="text-[7px] text-gray-500 font-mono mt-0.5 uppercase">API</span>
             </div>
           ) : (
             <div className="flex flex-col items-center z-10 w-28 text-center opacity-30">
               <div className="w-10 h-10 rounded-xl bg-gray-500/10 border border-gray-500/20 flex items-center justify-center">
                 <Terminal className="w-4.5 h-4.5 text-gray-400" />
               </div>
-              <span className="text-[9px] text-gray-500 font-bold mt-2 uppercase tracking-widest font-mono">Static API</span>
+              <span className="text-[9px] text-gray-500 font-bold mt-2 uppercase tracking-widest font-mono">API</span>
             </div>
           )}
 
@@ -97,7 +97,7 @@ const ArchitectureDiagram = ({ project }: { project: Project }) => {
               <Database className="w-4.5 h-4.5 text-purple-400" />
             </div>
             <span className="text-[9px] text-white font-bold mt-2 uppercase tracking-widest font-mono truncate max-w-full">{hasDB ? dbName : 'Local Cache'}</span>
-            <span className="text-[7px] text-gray-500 font-mono mt-0.5 uppercase">Persistence</span>
+            <span className="text-[7px] text-gray-500 font-mono mt-0.5 uppercase">Database</span>
           </div>
 
           <svg className="w-0 h-0 absolute">
@@ -167,7 +167,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                 className="p-1.5 rounded-lg border border-white/10 hover:border-cyan-500/40 text-gray-400 hover:text-white transition-all hover:bg-cyan-500/5 font-mono text-[10px] flex items-center gap-1 uppercase"
               >
                 <XMarkIcon className="w-4 h-4" />
-                <span>Exit Log</span>
+                <span>Close</span>
               </button>
             </div>
 
@@ -187,7 +187,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                   )}
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-                  Mission: {project.title}
+                  Project: {project.title}
                 </h2>
               </div>
 
@@ -198,7 +198,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                   {/* Detailed Description */}
                   <div className="space-y-3">
                     <h3 className="text-xs font-bold uppercase tracking-widest text-cyan-400 font-mono">
-                      Mission Objectives
+                      Project Overview
                     </h3>
                     <p className="text-gray-300 text-sm leading-relaxed font-normal">
                       {project.longDescription}
@@ -208,7 +208,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                   {/* Architecture Diagram */}
                   <div className="space-y-3">
                     <h3 className="text-xs font-bold uppercase tracking-widest text-cyan-400 font-mono">
-                      System Topology Connection
+                      Architecture
                     </h3>
                     <ArchitectureDiagram project={project} />
                   </div>
@@ -216,7 +216,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                   {/* Highlights */}
                   <div className="space-y-3">
                     <h3 className="text-xs font-bold uppercase tracking-widest text-cyan-400 font-mono">
-                      Operational Highlights
+                      Key Features
                     </h3>
                     <div className="grid sm:grid-cols-2 gap-3.5">
                       {project.features.map((feat, idx) => (
@@ -237,7 +237,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                     <div className="bg-yellow-500/5 border border-yellow-500/10 rounded-2xl p-5 space-y-2">
                       <div className="flex items-center gap-2 text-yellow-500">
                         <ExclamationTriangleIcon className="w-4.5 h-4.5" />
-                        <h4 className="text-[10px] font-bold uppercase tracking-widest font-mono">Anomaly Encountered</h4>
+                        <h4 className="text-[10px] font-bold uppercase tracking-widest font-mono">Challenge</h4>
                       </div>
                       <ul className="space-y-2 text-xs text-gray-300 font-normal">
                         {project.challenges.map((c, idx) => (
@@ -253,7 +253,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                     <div className="bg-green-500/5 border border-green-500/10 rounded-2xl p-5 space-y-2">
                       <div className="flex items-center gap-2 text-green-400">
                         <LightBulbIcon className="w-4.5 h-4.5" />
-                        <h4 className="text-[10px] font-bold uppercase tracking-widest font-mono">Action Resolution</h4>
+                        <h4 className="text-[10px] font-bold uppercase tracking-widest font-mono">Solution</h4>
                       </div>
                       <ul className="space-y-2 text-xs text-gray-300 font-normal">
                         {project.solutions.map((s, idx) => (
@@ -309,7 +309,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                         className="w-full btn-primary py-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest shadow-lg shadow-cyan-500/10 hover:shadow-cyan-500/35 rounded-xl font-mono text-dark-950 bg-cyan-400 hover:bg-cyan-350"
                       >
                         <ArrowTopRightOnSquareIcon className="w-4 h-4 text-dark-950" />
-                        Launch System
+                        View Live Project
                       </a>
                     )}
                     {project.github && (
@@ -320,7 +320,7 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
                         className="w-full btn-outline py-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest rounded-xl font-mono text-cyan-400 hover:text-white"
                       >
                         <CodeBracketIcon className="w-4 h-4" />
-                        Payload Source
+                        Source Code
                       </a>
                     )}
                   </div>

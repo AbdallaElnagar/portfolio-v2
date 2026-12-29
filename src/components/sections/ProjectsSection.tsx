@@ -96,10 +96,10 @@ const ProjectsSection = ({ onSelectProject, isModalOpen = false }: ProjectsSecti
           className="text-center mb-12 bg-transparent"
         >
           <h2 className="text-4xl md:text-5xl font-black mb-4">
-            Project <span className="gradient-text font-black">Constellations</span>
+            Featured <span className="gradient-text font-black">Projects</span>
           </h2>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto font-medium">
-            Discovering engineering system logs and active full-stack payloads drifting in orbit.
+            Selected full-stack products and platforms I have designed and built.
           </p>
         </motion.div>
 
@@ -181,7 +181,7 @@ const ProjectsSection = ({ onSelectProject, isModalOpen = false }: ProjectsSecti
           className="text-center mt-20 bg-transparent"
         >
           <Link to="/projects" className="btn-outline px-8 py-4 inline-block text-xs font-bold uppercase tracking-widest font-mono text-cyan-400 hover:text-white">
-            View All Sectors
+            View All Projects
           </Link>
         </motion.div>
       </div>

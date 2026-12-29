@@ -43,15 +43,15 @@ const ContactSection = () => {
       clearTimeout(timeoutId);
 
       if (response.ok) {
-        toast.success('Transmission sent successfully!');
+        toast.success('Message sent successfully!');
         setFormData({ name: '', email: '', subject: '', message: '' });
       } else {
-        toast.error('Transmission failed. Please try again.');
+        toast.error('Message failed. Please try again.');
       }
     } catch (error: any) {
       clearTimeout(timeoutId);
       if (error.name === 'AbortError') {
-        toast.error('Transmission timeout. Please check your connection.');
+        toast.error('Request timed out. Please check your connection.');
       } else {
         toast.error('Network error. Please check your internet connection.');
       }
@@ -70,19 +70,19 @@ const ContactSection = () => {
   const contactInfo = [
     {
       icon: <EnvelopeIcon className="w-5 h-5 text-[#38bdf8]" />,
-      label: 'Email Node',
+      label: 'Email',
       value: personalInfo.email,
       href: `mailto:${personalInfo.email}`,
     },
     {
       icon: <PhoneIcon className="w-5 h-5 text-[#38bdf8]" />,
-      label: 'Comms Transceiver',
+      label: 'Phone',
       value: personalInfo.phone,
       href: `tel:${personalInfo.phone}`,
     },
     {
       icon: <MapPinIcon className="w-5 h-5 text-[#38bdf8]" />,
-      label: 'Sector Coordinate',
+      label: 'Location',
       value: personalInfo.location,
       href: null,
     },
@@ -113,10 +113,10 @@ const ContactSection = () => {
           className="text-center mb-24"
         >
           <h2 className="text-4xl md:text-5xl font-black mb-4">
-            Establish <span className="gradient-text font-black">Link</span>
+            Contact <span className="gradient-text font-black">Me</span>
           </h2>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto font-medium">
-            Console status: Transceiver operational. Dispatch a telemetry packet to synchronize coordinates.
+            Have a project or opportunity in mind? Send me a message and I will reply as soon as possible.
           </p>
         </motion.div>
 
@@ -130,9 +130,9 @@ const ContactSection = () => {
             className="space-y-8"
           >
             <div>
-              <h3 className="text-3xl font-black mb-4 text-white">System Diagnostics</h3>
+              <h3 className="text-3xl font-black mb-4 text-white">Availability</h3>
               <p className="text-gray-300 leading-relaxed mb-6 font-normal">
-                Ready to review requirements, custom web architectures, or coordinate full-stack deployments. Use the console link to query my terminal.
+                I can help with websites, SaaS products, dashboards, APIs, and full-stack business systems.
               </p>
             </div>
 
@@ -175,7 +175,7 @@ const ContactSection = () => {
 
             {/* Social Links */}
             <div>
-              <h4 className="text-[9px] font-bold uppercase tracking-widest mb-4 text-gray-400 font-mono">Secure Network Nodes</h4>
+              <h4 className="text-[9px] font-bold uppercase tracking-widest mb-4 text-gray-400 font-mono">Open to Projects & Roles</h4>
               <div className="flex gap-4">
                 {socialLinks.map((social, index) => (
                   <motion.a
@@ -211,14 +211,14 @@ const ContactSection = () => {
               <div className="flex items-center justify-between pb-4 border-b border-white/5 mb-2 relative z-20">
                 <div className="flex items-center gap-2">
                   <Radio className="w-4.5 h-4.5 text-green-400 animate-pulse" />
-                  <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest font-mono">LINK STABLE</span>
+                  <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest font-mono">AVAILABLE</span>
                 </div>
-                <span className="text-[9px] text-gray-500 font-mono">BUFFER: READY</span>
+                <span className="text-[9px] text-gray-500 font-mono">RESPONSE: PROMPT</span>
               </div>
 
               <div className="relative z-20">
                 <label htmlFor="name" className="block text-[9px] font-bold uppercase tracking-widest text-[#38bdf8] mb-2 font-mono">
-                  Sender Identity
+                  Your Name
                 </label>
                 <input
                   type="text"
@@ -228,13 +228,13 @@ const ContactSection = () => {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3.5 bg-black/40 border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-white placeholder-gray-700 focus:outline-none transition-all font-mono text-xs"
-                  placeholder="Query Name..."
+                  placeholder="Your name"
                 />
               </div>
 
               <div className="relative z-20">
                 <label htmlFor="email" className="block text-[9px] font-bold uppercase tracking-widest text-[#38bdf8] mb-2 font-mono">
-                  Return Comm Address
+                  Your Email
                 </label>
                 <input
                   type="email"
@@ -244,13 +244,13 @@ const ContactSection = () => {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3.5 bg-black/40 border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-white placeholder-gray-700 focus:outline-none transition-all font-mono text-xs"
-                  placeholder="comm@galaxy.com"
+                  placeholder="you@example.com"
                 />
               </div>
 
               <div className="relative z-20">
                 <label htmlFor="subject" className="block text-[9px] font-bold uppercase tracking-widest text-[#38bdf8] mb-2 font-mono">
-                  Subject Vector
+                  Subject
                 </label>
                 <input
                   type="text"
@@ -260,13 +260,13 @@ const ContactSection = () => {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-3.5 bg-black/40 border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-white placeholder-gray-700 focus:outline-none transition-all font-mono text-xs"
-                  placeholder="System spec targets..."
+                  placeholder="Project or opportunity"
                 />
               </div>
 
               <div className="relative z-20">
                 <label htmlFor="message" className="block text-[9px] font-bold uppercase tracking-widest text-[#38bdf8] mb-2 font-mono">
-                  Transmission Packet Payload
+                  Message
                 </label>
                 <textarea
                   id="message"
@@ -276,7 +276,7 @@ const ContactSection = () => {
                   required
                   rows={4}
                   className="w-full px-4 py-3.5 bg-black/40 border border-white/10 focus:border-primary focus:ring-1 focus:ring-primary rounded-xl text-white placeholder-gray-700 focus:outline-none transition-all resize-none font-mono text-xs"
-                  placeholder="Input text logs..."
+                  placeholder="Write your message..."
                 />
               </div>
 

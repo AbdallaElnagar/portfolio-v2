@@ -48,7 +48,7 @@ const AboutSection = () => {
     { text: 'Full Stack', icon: <Monitor className="w-3.5 h-3.5" /> },
     { text: 'Backend Systems', icon: <Server className="w-3.5 h-3.5" /> },
     { text: 'Database Design', icon: <Database className="w-3.5 h-3.5" /> },
-    { text: 'Cloud Arch', icon: <Cloud className="w-3.5 h-3.5" /> },
+    { text: 'Cloud & DevOps', icon: <Cloud className="w-3.5 h-3.5" /> },
   ];
 
   return (
@@ -70,10 +70,10 @@ const AboutSection = () => {
           className="text-center mb-24"
         >
           <h2 className="text-4xl md:text-5xl font-black mb-4">
-            Engineer <span className="gradient-text">Planet</span>
+            About <span className="gradient-text">Me</span>
           </h2>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto font-medium">
-            Telemetry brief: Mapping the coordinates of the core interface and local system credentials.
+            Founder of GMDware and a Full Stack Software Engineer focused on clear, reliable software products.
           </p>
         </motion.div>
 
@@ -160,7 +160,7 @@ const AboutSection = () => {
               {/* Console Telemetry Ping */}
               <div className="absolute -bottom-8 bg-[#000000]/60 border border-white/10 px-4 py-1.5 rounded-full flex items-center gap-2 backdrop-blur-md shadow-lg z-30">
                 <Radio className="w-3.5 h-3.5 text-primary animate-pulse" />
-                <span className="text-[9px] text-[#e0f2fe] font-bold uppercase tracking-widest font-mono">LOG LINK: SECURED</span>
+                <span className="text-[9px] text-[#e0f2fe] font-bold uppercase tracking-widest font-mono">GMDware · Full Stack</span>
               </div>
 
             </div>
@@ -177,10 +177,10 @@ const AboutSection = () => {
             <motion.div variants={itemVariants}>
               <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-widest mb-3 font-mono">
                 <Cpu className="w-4.5 h-4.5 text-primary animate-spin" style={{ animationDuration: '10s' }} />
-                Core Systems Interface
+                Professional Profile
               </div>
               <h3 className="text-3xl sm:text-4xl font-black mb-4 text-white leading-tight">
-                Architecting <span className="gradient-text font-black">Digital Systems</span>
+                Building <span className="gradient-text font-black">Software Products</span>
               </h3>
               <p className="text-gray-300 text-sm sm:text-base leading-relaxed font-normal">
                 {personalInfo.bio}
@@ -192,13 +192,13 @@ const AboutSection = () => {
               {[
                 {
                   icon: <Monitor className="w-5 h-5 text-primary" />,
-                  title: 'Frontend Client Interfaces',
-                  desc: 'Crafting responsive SPA structures and clean design components using React, TypeScript, and Framer Motion layout tools.',
+                  title: 'Frontend Development',
+                  desc: 'Responsive, accessible interfaces with React, TypeScript, and modern UI components.',
                 },
                 {
                   icon: <Server className="w-5 h-5 text-indigo-400" />,
-                  title: 'High-Throughput Web Services',
-                  desc: 'Assembling Node.js Express architectures, secure middleware systems, JWT security controls, and relational/NoSQL datastores.',
+                  title: 'Backend & APIs',
+                  desc: 'Secure APIs and business logic with Node.js, Express, authentication, and SQL/NoSQL databases.',
                 },
               ].map((cap, i) => (
                 <motion.div
@@ -224,7 +224,7 @@ const AboutSection = () => {
                 download
                 className="inline-flex items-center gap-2.5 btn-primary px-8 py-4 text-xs font-bold uppercase tracking-widest shadow-lg shadow-primary/20 hover:shadow-primary/40 rounded-xl"
               >
-                <span>Download Transmission Log</span>
+                <span>Download CV</span>
                 <Download className="w-4 h-4 text-dark-950" />
               </a>
             </motion.div>

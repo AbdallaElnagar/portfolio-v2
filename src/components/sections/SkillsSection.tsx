@@ -17,7 +17,7 @@ const iconMap: Record<string, any> = {
 
 
 const planetDescriptions: Record<string, string> = {
-  Frontend: 'Client presentation systems, custom components, responsive grids, and spring-based layouts.',
+  Frontend: 'Responsive interfaces, reusable components, and polished user experiences.',
   Backend: 'Secure REST controllers, micro-service routes, secure tokens, and event triggers.',
   Databases: 'Data schemas, query planning, indexing, and high-integrity storage clusters.',
   DevOps: 'Linux operations, container virtualization, automated workflows, and cloud environments.',
@@ -62,10 +62,10 @@ const SkillsSection = () => {
           className="text-center mb-20"
         >
           <h2 className="text-4xl md:text-5xl font-black mb-4">
-            Technology <span className="gradient-text font-black">Galaxy</span>
+            Technical <span className="gradient-text font-black">Skills</span>
           </h2>
           <p className="font-mono text-xs text-cyan-400/80 tracking-widest max-w-2xl mx-auto uppercase">
-            // SELECT SYSTEM NODES TO QUERY STACK TELEMETRY & ACTIVE LIFECYCLE.
+            // Tools and technologies I use to build and ship software.
           </p>
         </motion.div>
 
@@ -134,7 +134,7 @@ const SkillsSection = () => {
                 <Cpu className="w-8 h-8 text-white animate-pulse" />
               </motion.div>
               <div className="absolute -bottom-9 w-32 text-[9px] font-bold text-cyan-500/70 uppercase tracking-widest font-mono">
-                ENGINEERING CORE
+                SKILLS
               </div>
             </div>
 
@@ -259,7 +259,7 @@ const SkillsSection = () => {
                   })()}
                 </div>
                 <div>
-                  <span className="text-[9px] text-gray-500 font-bold uppercase tracking-widest font-mono">SYSTEM ORBIT ACTIVE</span>
+                  <span className="text-[9px] text-gray-500 font-bold uppercase tracking-widest font-mono">CURRENT STACK</span>
                   <h3 className="text-2xl font-black text-glow-cyan uppercase tracking-wider">{activePlanet}</h3>
                 </div>
               </div>
@@ -340,7 +340,7 @@ const SkillsSection = () => {
                       : 'bg-black/20 border-white/5 text-gray-500 hover:text-gray-300 hover:border-white/10'
                   }`}
                 >
-                  [ CORE SYSTEM ]
+                  [ MAIN SKILLS ]
                 </button>
                 <button
                   onClick={() => setViewMode('aux')}
@@ -350,7 +350,7 @@ const SkillsSection = () => {
                       : 'bg-black/20 border-white/5 text-gray-500 hover:text-gray-300 hover:border-white/10'
                   }`}
                 >
-                  [ AUXILIARY DECK ]
+                  [ ADDITIONAL SKILLS ]
                 </button>
               </div>
 
@@ -425,7 +425,7 @@ const SkillsSection = () => {
             );
           })}
 
-          {/* Auxiliary Systems for Mobile */}
+          {/* Additional Skills for Mobile */}
           <div className="glass-card border border-white/5 overflow-hidden transition-all duration-300">
             <button
               onClick={() => setActivePlanet(activePlanet === 'Auxiliary' ? '' : 'Auxiliary')}
@@ -435,7 +435,7 @@ const SkillsSection = () => {
                 <div className="p-2 rounded-xl border border-cyan-500/20 bg-cyan-500/10">
                   <Cpu className="w-5 h-5 text-cyan-400" />
                 </div>
-                <span className="font-bold text-white uppercase text-sm tracking-widest font-mono">Auxiliary Systems</span>
+                <span className="font-bold text-white uppercase text-sm tracking-widest font-mono">Additional Skills</span>
               </div>
               <motion.div
                 animate={{ rotate: activePlanet === 'Auxiliary' ? 180 : 0 }}
@@ -455,7 +455,7 @@ const SkillsSection = () => {
                   className="border-t border-white/5 bg-black/40 px-5 pb-5 pt-4 space-y-4"
                 >
                   <p className="text-xs text-gray-400 leading-relaxed font-normal">
-                    Supporting utilities, local engines, tooling, and database modeling extensions.
+                    Supporting tools, deployment workflows, and database technologies.
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     {auxiliaryTools.map((tool, index) => {

@@ -1,11 +1,11 @@
 // Portfolio Data - Easy to edit and maintain
 export const personalInfo = {
   name: 'Abdalla Elnagar',
-  role: 'Software Engineer',
+  role: 'Founder, GMDware · Full Stack Software Engineer',
   location: 'Cairo, Egypt',
   tagline:
-    'Software Engineer specializing in building scalable web applications and clean backend architectures',
-  bio: `Software Engineer specializing in building responsive web applications and scalable backend systems. With strong proficiency in React, Node.js, and SQL/NoSQL databases, I focus on writing clean, maintainable code and implementing efficient system architectures. Passionate about problem-solving and translating complex requirements into reliable, user-centric software solutions.`,
+    'Founder of GMDware building web platforms, SaaS products, and business systems',
+  bio: `I am the Founder of GMDware and a Full Stack Software Engineer. I build websites, SaaS products, dashboards, and business systems with React, Next.js, Node.js, and SQL/NoSQL databases. My work includes Benaa, a construction management SaaS, and naja, an offline-first Islamic app. I focus on clear user experiences, secure APIs, and software that solves real operational problems.`,
   email: 'abdalla.elnagar.dev@gmail.com',
   phone: '+20 101 435 2738',
   social: {
@@ -327,6 +327,24 @@ export const projects = [
 
 export const experience = [
   {
+    id: 'gmdware',
+    company: 'GMDware',
+    position: 'Founder & Full Stack Software Engineer',
+    location: 'Cairo, Egypt',
+    startDate: '2026-01',
+    endDate: null,
+    current: true,
+    description: `Founder of GMDware, a software studio building websites, platforms, applications, cloud solutions, and AI-assisted products. I lead product direction and full-stack development from requirements and architecture to deployment and iteration with real users.`,
+    achievements: [
+      'Founded GMDware and lead its software product and client-project direction',
+      'Building Benaa, a multi-tenant construction management SaaS for contracts, claims, finance, and operations',
+      'Built and released naja, an offline-first Islamic app with prayer times, adhkar, mushaf, lessons, and radio',
+      'Leading the Alsafa & Al-Marwa Contracting website with a bilingual, cinematic layered-construction experience',
+      'Designing secure full-stack systems with React, Next.js, Node.js, Supabase, and PostgreSQL',
+    ],
+    technologies: ['React','Next.js','TypeScript','Node.js','Supabase','PostgreSQL','Tailwind CSS'],
+  },
+  {
     id: '1',
     company: 'Information Technology Institute (ITI)',
     position: 'MEA|RN Full-Stack Trainee',
@@ -427,7 +445,7 @@ export const testimonials = [
 ];
 
 export const stats = [
-  { label: 'Full-Stack Focus', value: '100%' },
+  { label: 'Current Role', value: 'Founder' },
   { label: 'Projects Built', value: '6+' },
   { label: 'Technologies', value: '12+' },
   { label: 'Code Commits', value: '500+' },

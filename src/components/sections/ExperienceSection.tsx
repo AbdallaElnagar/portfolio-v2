@@ -38,14 +38,14 @@ const ExperienceSection = () => {
           className="text-center mb-24"
         >
           <h2 className="text-4xl md:text-5xl font-black mb-4">
-            Mission <span className="gradient-text font-black">Timeline</span>
+            Work <span className="gradient-text font-black">Experience</span>
           </h2>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto font-medium">
-            System coordinates mapping historical milestones and training modules.
+            My professional experience, training, and education.
           </p>
         </motion.div>
 
-        {/* Timeline wrapper */}
+        {/* Experience wrapper */}
         <div className="max-w-4xl mx-auto relative">
           
           {/* Vertical line */}
@@ -62,7 +62,7 @@ const ExperienceSection = () => {
               key={exp.id}
               className="relative pl-8 md:pl-12 pb-12 last:pb-0 z-10"
             >
-              {/* Timeline Dot with Outer Pulsing Orbit */}
+              {/* Experience Dot with Outer Pulsing Orbit */}
               <div className="absolute left-0 md:left-2 top-1.5">
                 <motion.div
                   initial={{ scale: 0 }}
@@ -116,7 +116,7 @@ const ExperienceSection = () => {
                   {/* Active orbit badge */}
                   {exp.current && (
                     <span className="px-3.5 py-1.5 bg-green-500/10 text-green-400 text-[9px] font-bold rounded-full border border-green-500/20 uppercase tracking-widest font-mono">
-                      ACTIVE ORBIT
+                      CURRENT ROLE
                     </span>
                   )}
                 </div>
@@ -129,7 +129,7 @@ const ExperienceSection = () => {
                 {/* Achievements */}
                 <div className="mb-5">
                   <h4 className="text-[9px] font-bold text-gray-300 mb-3 uppercase tracking-widest font-mono">
-                    MISSION ACCOMPLISHMENTS
+                    KEY RESPONSIBILITIES
                   </h4>
                   <ul className="space-y-2">
                     {exp.achievements.map((achievement, achIndex) => (
@@ -147,7 +147,7 @@ const ExperienceSection = () => {
                 {/* System components loadout */}
                 <div>
                   <h4 className="text-[9px] font-bold text-gray-300 mb-3 uppercase tracking-widest font-mono">
-                    SYSTEM COMPONENTS LOADED
+                    TECHNOLOGIES
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {exp.technologies.map((tech, techIndex) => (
@@ -179,7 +179,7 @@ const ExperienceSection = () => {
             className="inline-flex items-center gap-2.5 btn-primary px-8 py-4 text-xs font-bold uppercase tracking-widest shadow-lg shadow-primary/20 hover:shadow-primary/45 rounded-xl font-mono text-dark-950"
           >
             <Orbit className="w-5 h-5 text-dark-950 animate-spin" style={{ animationDuration: '6s' }} />
-            <span>Download Transmission CV Log</span>
+            <span>Download CV</span>
           </a>
         </motion.div>
       </div>

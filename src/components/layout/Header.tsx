@@ -15,7 +15,7 @@ const Header = () => {
     { name: 'About', href: '/#about', section: 'about' },
     { name: 'Skills', href: '/#skills', section: 'skills' },
     { name: 'Projects', href: '/#projects', section: 'projects' },
-    { name: 'Timeline', href: '/#experience', section: 'experience' },
+    { name: 'Experience', href: '/#experience', section: 'experience' },
     { name: 'Contact', href: '/#contact', section: 'contact' },
   ];
 
@@ -181,7 +181,7 @@ const Header = () => {
             className="relative px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-primary border border-primary/20 rounded-xl overflow-hidden group hover:border-primary/60 transition-all duration-300 shadow-[0_0_15px_rgba(56,189,248,0.1)] hover:shadow-[0_0_25px_rgba(56,189,248,0.25)] flex items-center justify-center"
           >
             <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-primary to-cosmicBlue opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <span className="text-primary group-hover:text-dark-950 transition-colors relative z-10">Sync Link</span>
+            <span className="text-primary group-hover:text-dark-950 transition-colors relative z-10">Let's Talk</span>
           </Link>
         </div>
 
@@ -221,7 +221,7 @@ const Header = () => {
                 onClick={(e) => handleNavClick(e as any, '/#contact', 'contact')}
                 className="btn-primary px-4 py-3 text-center mt-2 text-xs font-bold uppercase tracking-widest shadow-lg shadow-primary/20"
               >
-                Sync Link
+                Let's Talk
               </Link>
             </div>
           </motion.div>

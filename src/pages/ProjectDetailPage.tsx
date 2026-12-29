@@ -26,7 +26,7 @@ const ArchitectureDiagram = ({ project }: { project: any }) => {
     <div className="glass-card p-6 rounded-3xl border border-white/5 bg-black/40 backdrop-blur-md overflow-hidden relative">
       <div className="flex items-center gap-2 mb-4">
         <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-        <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest font-mono">SYSTEM CONNECTIONS TELEMETRY</span>
+        <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest font-mono">SYSTEM ARCHITECTURE</span>
       </div>
 
       <div className="relative w-full overflow-x-auto py-4">
@@ -62,14 +62,14 @@ const ArchitectureDiagram = ({ project }: { project: any }) => {
                 <Server className="w-5 h-5 text-green-400" />
               </div>
               <span className="text-[10px] text-white font-bold mt-2 uppercase tracking-widest font-mono">{backendName}</span>
-              <span className="text-[8px] text-gray-500 font-mono mt-0.5 uppercase">Gateway API</span>
+              <span className="text-[8px] text-gray-500 font-mono mt-0.5 uppercase">API</span>
             </div>
           ) : (
             <div className="flex flex-col items-center z-10 w-32 text-center opacity-40">
               <div className="w-12 h-12 rounded-xl bg-gray-500/10 border border-gray-500/20 flex items-center justify-center">
                 <Terminal className="w-5 h-5 text-gray-400" />
               </div>
-              <span className="text-[10px] text-gray-400 font-bold mt-2 uppercase tracking-widest font-mono">Static API</span>
+              <span className="text-[10px] text-gray-400 font-bold mt-2 uppercase tracking-widest font-mono">API</span>
             </div>
           )}
 
@@ -94,7 +94,7 @@ const ArchitectureDiagram = ({ project }: { project: any }) => {
               <Database className="w-5 h-5 text-purple-400" />
             </div>
             <span className="text-[10px] text-white font-bold mt-2 uppercase tracking-widest font-mono">{hasDB ? dbName : 'Local Cache'}</span>
-            <span className="text-[8px] text-gray-500 font-mono mt-0.5 uppercase">Persistence</span>
+            <span className="text-[8px] text-gray-500 font-mono mt-0.5 uppercase">Database</span>
           </div>
 
           {/* Definitions for Gradients */}
@@ -123,13 +123,13 @@ const SoftwareProjectDetailPage = () => {
       <div className="min-h-screen flex items-center justify-center bg-[#020617] text-white px-4">
         <div className="text-center max-w-md">
           <ShieldAlert className="w-16 h-16 text-red-500 mx-auto mb-6 animate-bounce" />
-          <h1 className="text-3xl font-black mb-4">LOG RETRIEVAL ERROR</h1>
+          <h1 className="text-3xl font-black mb-4">PROJECT NOT FOUND</h1>
           <p className="text-gray-400 mb-8 font-mono text-xs tracking-widest uppercase">
-            Requested coordinate record [id: {id}] is not found in the galaxy archives.
+            Project [id: {id}] was not found.
           </p>
           <Link to="/projects" className="btn-primary inline-flex items-center gap-2 rounded-xl uppercase text-xs tracking-widest font-mono">
             <ArrowLeftIcon className="w-4 h-4 text-dark-950" />
-            Back to Missions
+            Back to Projects
           </Link>
         </div>
       </div>
@@ -181,7 +181,7 @@ const SoftwareProjectDetailPage = () => {
             className="inline-flex items-center gap-2 text-gray-400 hover:text-[#38bdf8] transition-colors font-bold text-xs uppercase tracking-widest group font-mono"
           >
             <ArrowLeftIcon className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            Back to Missions
+            Back to Projects
           </Link>
         </motion.div>
 
@@ -202,7 +202,7 @@ const SoftwareProjectDetailPage = () => {
             </span>
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-black mb-4 tracking-tight leading-none text-white">
-            Mission: {project.title}
+            Project: {project.title}
           </h1>
           <p className="text-gray-400 text-sm sm:text-base max-w-3xl leading-relaxed">
             {project.shortDescription}
@@ -232,7 +232,7 @@ const SoftwareProjectDetailPage = () => {
             {/* Overview */}
             <motion.section variants={itemVariants} className="space-y-4">
               <h2 className="text-lg md:text-xl font-bold uppercase tracking-widest text-white border-b border-white/5 pb-3 font-mono">
-                Mission Objectives
+                Project Overview
               </h2>
               <p className="text-gray-300 leading-relaxed text-sm whitespace-pre-line font-normal">
                 {project.longDescription}
@@ -242,7 +242,7 @@ const SoftwareProjectDetailPage = () => {
             {/* System Architecture Diagram */}
             <motion.section variants={itemVariants} className="space-y-4">
               <h2 className="text-lg md:text-xl font-bold uppercase tracking-widest text-white border-b border-white/5 pb-3 font-mono">
-                System Topology
+                Architecture
               </h2>
               <ArchitectureDiagram project={project} />
             </motion.section>
@@ -250,7 +250,7 @@ const SoftwareProjectDetailPage = () => {
             {/* Features log */}
             <motion.section variants={itemVariants} className="space-y-4">
               <h2 className="text-lg md:text-xl font-bold uppercase tracking-widest text-white border-b border-white/5 pb-3 font-mono">
-                Operational Highlights
+                Key Features
               </h2>
               <ul className="grid sm:grid-cols-2 gap-4">
                 {project.features.map((feature, index) => (
@@ -280,7 +280,7 @@ const SoftwareProjectDetailPage = () => {
                     <div className="p-2 bg-yellow-500/10 text-yellow-500 rounded-xl">
                       <ExclamationTriangleIcon className="w-5 h-5" />
                     </div>
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-yellow-500 font-mono">Anomaly Encountered</h3>
+                    <h3 className="text-xs font-bold uppercase tracking-widest text-yellow-500 font-mono">Challenge</h3>
                   </div>
                   <ul className="space-y-3">
                     {project.challenges.map((challenge, idx) => (
@@ -298,7 +298,7 @@ const SoftwareProjectDetailPage = () => {
                     <div className="p-2 bg-green-500/10 text-green-500 rounded-xl">
                       <LightBulbIcon className="w-5 h-5" />
                     </div>
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-green-500 font-mono">Action Resolution</h3>
+                    <h3 className="text-xs font-bold uppercase tracking-widest text-green-500 font-mono">Solution</h3>
                   </div>
                   <ul className="space-y-3">
                     {project.solutions.map((solution, idx) => (
@@ -322,14 +322,14 @@ const SoftwareProjectDetailPage = () => {
               <div className="flex items-center gap-2 pb-4 border-b border-white/5">
                 <CpuChipIcon className="w-5.5 h-5.5 text-primary" />
                 <h3 className="text-base font-bold uppercase tracking-widest text-white font-mono">
-                  Mission Data
+                  Project Details
                 </h3>
               </div>
 
               <div className="space-y-4">
                 <div>
                   <div className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-1 font-mono">
-                    System Category
+                    Category
                   </div>
                   <div className="text-white font-bold text-xs uppercase tracking-widest font-mono">{project.category}</div>
                 </div>
@@ -337,7 +337,7 @@ const SoftwareProjectDetailPage = () => {
                 {project.badge && (
                   <div>
                     <div className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-1 font-mono">
-                      Mission Type
+                      Project Type
                     </div>
                     <div className="text-white font-bold text-xs uppercase tracking-widest font-mono">{project.badge}</div>
                   </div>
@@ -356,7 +356,7 @@ const SoftwareProjectDetailPage = () => {
               {/* Stack items */}
               <div className="space-y-3 pt-4 border-t border-white/5">
                 <div className="text-[10px] text-gray-500 uppercase tracking-widest font-bold font-mono">
-                  Technologies Engine
+                  Technologies
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {project.technologies.map((tech, index) => (
@@ -382,7 +382,7 @@ const SoftwareProjectDetailPage = () => {
                     className="w-full btn-primary py-3.5 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest shadow-lg shadow-primary/20 hover:shadow-primary/45 rounded-xl font-mono"
                   >
                     <ArrowTopRightOnSquareIcon className="w-4 h-4 text-dark-950" />
-                    Launch Sector
+                    Live Demo
                   </motion.a>
                 )}
 
@@ -396,7 +396,7 @@ const SoftwareProjectDetailPage = () => {
                     className="w-full btn-outline py-3.5 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest rounded-xl font-mono"
                   >
                     <CodeBracketIcon className="w-4 h-4" />
-                    Source Payload
+                    Source Code
                   </motion.a>
                 )}
 
@@ -410,7 +410,7 @@ const SoftwareProjectDetailPage = () => {
                     className="w-full btn-outline py-3.5 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest rounded-xl font-mono"
                   >
                     <CodeBracketIcon className="w-4 h-4" />
-                    Client Payload
+                    Frontend Code
                   </motion.a>
                 )}
 
@@ -424,7 +424,7 @@ const SoftwareProjectDetailPage = () => {
                     className="w-full btn-outline py-3.5 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest rounded-xl font-mono"
                   >
                     <CodeBracketIcon className="w-4 h-4" />
-                    Backend Payload
+                    Backend Code
                   </motion.a>
                 )}
               </div>
