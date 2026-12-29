@@ -81,8 +81,10 @@ const HeroSection = () => {
             }}
           />
 
-          {/* ── Earth globe — static and subdued, no rotation ─────── */}
-          <div
+          {/* ── Earth globe — slow rotation as before ─────── */}
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 340, repeat: Infinity, ease: 'linear' }}
             className="absolute inset-0 rounded-full overflow-hidden"
             style={{
               backgroundImage: 'url("/images/earth.jpg")',
