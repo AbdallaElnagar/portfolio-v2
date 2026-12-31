@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion';
 import {
   ArrowDown,
   ArrowLeft,
@@ -31,6 +31,87 @@ const NAV = [
 ];
 
 const EASE = [0.16, 1, 0.3, 1] as const;
+
+/* Live, reversible scroll reveal: enters AND leaves with the scroll,
+   so the page feels alive in both directions. Contact keeps Reveal. */
+function Live({
+  children,
+  delay = 0,
+  y = 56,
+  x = 0,
+  scale = 0.97,
+  rotate = 0,
+  className,
+  amount = 0.22,
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  y?: number;
+  x?: number;
+  scale?: number;
+  rotate?: number;
+  className?: string;
+  amount?: number;
+}) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y, x, scale, rotate, filter: 'blur(6px)' }}
+      whileInView={{ opacity: 1, y: 0, x: 0, scale: 1, rotate: 0, filter: 'blur(0px)' }}
+      viewport={{ once: false, amount, margin: '-6% 0px -6% 0px' }}
+      transition={{ duration: 0.9, delay, ease: EASE }}
+      style={{ willChange: 'transform, opacity, filter' }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* Continuous parallax tied to scroll position (scrubbed, both ways). */
+function Parallax({
+  children,
+  speed = 60,
+  className,
+}: {
+  children: React.ReactNode;
+  speed?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const raw = useTransform(scrollYProgress, [0, 1], [speed, -speed]);
+  const y = useSpring(raw, { stiffness: 90, damping: 26, mass: 0.4 });
+  return (
+    <div ref={ref} className={className}>
+      <motion.div style={reduce ? undefined : { y, willChange: 'transform' }}>{children}</motion.div>
+    </div>
+  );
+}
+
+/* Oversized ghost word drifting sideways behind a section as you scroll. */
+function GhostWord({ word, reverse = false }: { word: string; reverse?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const x = useTransform(scrollYProgress, [0, 1], reverse ? ['-4%', '6%'] : ['6%', '-4%']);
+  const opacity = useTransform(scrollYProgress, [0, 0.35, 0.7, 1], [0, 1, 1, 0]);
+  if (reduce) return null;
+  return (
+    <div ref={ref} className="sw-ghost" aria-hidden="true">
+      <motion.span style={{ x, opacity }}>{word}</motion.span>
+    </div>
+  );
+}
+
+/* Thin reading-progress bar under the header. */
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.35 });
+  return <motion.div className="sw-progress" style={{ scaleX }} aria-hidden="true" />;
+}
 
 function Reveal({
   children,
@@ -68,13 +149,21 @@ function scrollToSection(section: string) {
 function SoftwareHeader() {
   const { track, setTrack } = usePortfolio();
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState('home');
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      setHidden(y > 420 && y > lastY + 4);
+      if (y < lastY - 4 || y <= 420) setHidden(false);
+      lastY = y;
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -106,7 +195,12 @@ function SoftwareHeader() {
   };
 
   return (
-    <header className={`sw-header${scrolled || menuOpen ? ' is-scrolled' : ''}`}>
+    <motion.header
+      className={`sw-header${scrolled || menuOpen ? ' is-scrolled' : ''}`}
+      animate={{ y: hidden && !menuOpen ? '-110%' : '0%' }}
+      transition={{ duration: 0.45, ease: EASE }}
+    >
+      <ScrollProgress />
       <div className="sw-wrap sw-header-in">
         <Link to="/" className="sw-logo" aria-label="Abdalla Elnagar — home" onClick={(e) => go(e, 'home')}>
           <img src="/logo.png" alt="AE" />
@@ -183,7 +277,7 @@ function SoftwareHeader() {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 }
 
@@ -260,7 +354,20 @@ function Hero() {
   const { profile, projects } = usePortfolio();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const stripY = useTransform(scrollYProgress, [0, 1], [0, 70]);
+  const reduce = useReducedMotion();
+  const titleY = useTransform(scrollYProgress, [0, 1], [0, -110]);
+  const titleScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
+  const fadeOut = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  const subY = useTransform(scrollYProgress, [0, 1], [0, -60]);
+  const stripY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const cardY0 = useTransform(scrollYProgress, [0, 1], [0, -46]);
+  const cardY1 = useTransform(scrollYProgress, [0, 1], [0, 34]);
+  const cardY2 = useTransform(scrollYProgress, [0, 1], [0, -78]);
+  const cardYs = [cardY0, cardY1, cardY2];
+  const { scrollY } = useScroll();
+  const velocity = useVelocity(scrollY);
+  const skewRaw = useTransform(velocity, [-1600, 0, 1600], [2.2, 0, -2.2]);
+  const marqueeSkew = useSpring(skewRaw, { stiffness: 120, damping: 30 });
   const benaa = projects.find((p) => p.id === 'bnaa');
   const naja = projects.find((p) => p.id === 'naja');
 
@@ -276,6 +383,7 @@ function Hero() {
     <section id="home" className="sw-hero" ref={ref}>
       <div className="sw-wrap">
         <motion.div
+          style={reduce ? undefined : { opacity: fadeOut }}
           className="sw-hero-meta"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -288,7 +396,11 @@ function Hero() {
           <span>Founder — GMDware</span>
         </motion.div>
 
-        <h1 className="sw-display" aria-label={profile.name}>
+        <motion.h1
+          className="sw-display"
+          aria-label={profile.name}
+          style={reduce ? undefined : { y: titleY, scale: titleScale, opacity: fadeOut, transformOrigin: 'left center' }}
+        >
           <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.06em', marginBottom: '-0.06em' }}>
             <motion.span className="row" variants={line} initial="hidden" animate="show" custom={0}>
               Abdalla
@@ -300,9 +412,9 @@ function Hero() {
               Elnagar
             </motion.span>
           </span>
-        </h1>
+        </motion.h1>
 
-        <div className="sw-hero-sub">
+        <motion.div className="sw-hero-sub" style={reduce ? undefined : { y: subY, opacity: fadeOut }}>
           <motion.p
             className="sw-hero-role"
             initial={{ opacity: 0, y: 24 }}
@@ -336,7 +448,7 @@ function Hero() {
               </MagneticLink>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
 
         <motion.div className="sw-hero-strip" style={{ y: stripY }}>
           {[
@@ -364,19 +476,20 @@ function Hero() {
           ]
             .filter(Boolean)
             .map((card, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 60, rotate: i === 1 ? 1.5 : -1 }}
-                animate={{ opacity: 1, y: 0, rotate: 0 }}
-                transition={{ duration: 0.95, delay: 0.65 + i * 0.13, ease: EASE }}
-              >
-                {card}
+              <motion.div key={i} style={reduce ? undefined : { y: cardYs[i] }}>
+                <motion.div
+                  initial={{ opacity: 0, y: 60, rotate: i === 1 ? 1.5 : -1 }}
+                  animate={{ opacity: 1, y: 0, rotate: 0 }}
+                  transition={{ duration: 0.95, delay: 0.65 + i * 0.13, ease: EASE }}
+                >
+                  {card}
+                </motion.div>
               </motion.div>
             ))}
         </motion.div>
       </div>
 
-      <div className="sw-marquee" aria-hidden="true">
+      <motion.div className="sw-marquee" aria-hidden="true" style={reduce ? undefined : { skewX: marqueeSkew }}>
         <div className="sw-marquee-track">
           {[0, 1].map((copy) => (
             <span key={copy} style={{ display: 'contents' }}>
@@ -388,7 +501,7 @@ function Hero() {
             </span>
           ))}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
@@ -406,14 +519,14 @@ function SectionHead({
 }) {
   return (
     <div className="sw-section-head">
-      <Reveal>
+      <Live y={64} scale={0.96} amount={0.35}>
         <span className="sw-eyebrow">{eyebrow}</span>
         <h2 className="sw-display">{title}</h2>
-      </Reveal>
+      </Live>
       {note && (
-        <Reveal delay={0.12}>
+        <Live delay={0.12} y={40} x={36} amount={0.35}>
           <p>{note}</p>
-        </Reveal>
+        </Live>
       )}
     </div>
   );
@@ -422,7 +535,8 @@ function SectionHead({
 function About() {
   const { profile } = usePortfolio();
   return (
-    <section id="about" className="sw-section">
+    <section id="about" className="sw-section sw-live-section">
+      <GhostWord word="About" />
       <div className="sw-wrap">
         <SectionHead
           eyebrow="About Me"
@@ -433,31 +547,35 @@ function About() {
           }
         />
         <div className="sw-about-grid">
-          <Reveal>
-            <div className="sw-about-photo">
-              <img src="/images/abdalla.jpg" alt={profile.name} />
-            </div>
-          </Reveal>
+          <div className="sw-about-sticky">
+            <Live y={80} scale={0.94} rotate={-1.2} amount={0.25}>
+              <div className="sw-about-photo">
+                <Parallax speed={26} className="sw-about-parallax">
+                  <img src="/images/abdalla.jpg" alt={profile.name} />
+                </Parallax>
+              </div>
+            </Live>
+          </div>
           <div>
-            <Reveal>
+            <Live y={48} amount={0.4}>
               <p className="sw-about-statement">
                 I&apos;m Abdalla — founder of <span className="sw-serif">GMDware</span>, turning
                 operational problems into clean, working software.
               </p>
-            </Reveal>
-            <Reveal delay={0.1}>
+            </Live>
+            <Live delay={0.08} y={44} amount={0.4}>
               <p className="sw-about-bio">{profile.bio}</p>
-            </Reveal>
-            <Reveal delay={0.18}>
-              <div className="sw-stats">
-                {stats.map((s) => (
-                  <div className="sw-stat" key={s.label}>
+            </Live>
+            <div className="sw-stats">
+              {stats.map((s, i) => (
+                <Live key={s.label} delay={i * 0.09} y={42} scale={0.92} amount={0.5}>
+                  <div className="sw-stat">
                     <b>{s.value}</b>
                     <span>{s.label}</span>
                   </div>
-                ))}
-              </div>
-            </Reveal>
+                </Live>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -468,7 +586,8 @@ function About() {
 function Skills() {
   const { skills } = usePortfolio();
   return (
-    <section id="skills" className="sw-section" style={{ paddingTop: 0 }}>
+    <section id="skills" className="sw-section sw-live-section" style={{ paddingTop: 0 }}>
+      <GhostWord word="Skills" reverse />
       <div className="sw-wrap">
         <SectionHead
           eyebrow="Technical Skills"
@@ -481,7 +600,7 @@ function Skills() {
         />
         <div className="sw-skills">
           {skills.map((group, i) => (
-            <Reveal key={group.category} delay={i * 0.06} y={24}>
+            <Live key={group.category} delay={0.04} y={30} x={i % 2 ? 64 : -64} scale={0.985} amount={0.45}>
               <div className="sw-skill-row">
                 <span className="idx">0{i + 1}</span>
                 <h3>{group.category}</h3>
@@ -493,7 +612,7 @@ function Skills() {
                   ))}
                 </div>
               </div>
-            </Reveal>
+            </Live>
           ))}
         </div>
       </div>
@@ -514,19 +633,31 @@ function ProjectRow({
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const imgY = useTransform(scrollYProgress, [0, 1], ['-6%', '0%']);
+  const imgY = useTransform(scrollYProgress, [0, 1], ['-10%', '2%']);
+  const imgScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.14, 1.04, 1.1]);
+  const ghostY = useTransform(scrollYProgress, [0, 1], [70, -70]);
+  const textY = useTransform(scrollYProgress, [0, 1], [44, -44]);
+  const reduce = useReducedMotion();
 
   return (
-    <Reveal y={50}>
+    <Live y={90} scale={0.95} rotate={index % 2 ? 0.7 : -0.7} amount={0.18} className="sw-project-wrap">
       <button type="button" className="sw-project" ref={ref} onClick={() => onOpen(project)} aria-label={`Open ${project.title}`}>
         <span className="sw-project-media">
-          <motion.img src={project.image} alt={project.title} style={{ y: imgY }} loading="lazy" />
+          <motion.img
+            src={project.image}
+            alt={project.title}
+            style={reduce ? undefined : { y: imgY, scale: imgScale }}
+            loading="lazy"
+          />
+          <motion.span className="sw-project-ghost" style={reduce ? undefined : { y: ghostY }} aria-hidden="true">
+            0{index + 1}
+          </motion.span>
           {project.badge && <span className="sw-project-badge">{project.badge}</span>}
           <span className="sw-project-open">
             <ArrowUpRight size={20} />
           </span>
         </span>
-        <span>
+        <motion.span className="sw-project-text" style={reduce ? undefined : { y: textY }}>
           <span className="sw-project-meta">
             0{index + 1} — {project.category}
           </span>
@@ -542,9 +673,9 @@ function ProjectRow({
           <span className="sw-project-link">
             View Case Study <ArrowUpRight size={17} className="arr" />
           </span>
-        </span>
+        </motion.span>
       </button>
-    </Reveal>
+    </Live>
   );
 }
 
@@ -553,7 +684,8 @@ function Projects({ onOpen }: { onOpen: (p: PortfolioProject) => void }) {
   const featured = projects.filter((p) => p.featured).slice(0, 4);
   const shown = featured.length ? featured : projects.slice(0, 4);
   return (
-    <section id="projects" className="sw-section" style={{ paddingTop: 0 }}>
+    <section id="projects" className="sw-section sw-live-section" style={{ paddingTop: 0 }}>
+      <GhostWord word="Work" />
       <div className="sw-wrap">
         <SectionHead
           eyebrow="Featured Projects"
@@ -569,11 +701,11 @@ function Projects({ onOpen }: { onOpen: (p: PortfolioProject) => void }) {
             <ProjectRow key={p.id} project={p} index={i} onOpen={onOpen} />
           ))}
         </div>
-        <Reveal className="sw-projects-more">
+        <Live className="sw-projects-more" y={40} scale={0.94} amount={0.6}>
           <Link to="/projects" className="sw-btn sw-btn-ghost">
             View All Projects <ArrowUpRight size={17} className="arr" />
           </Link>
-        </Reveal>
+        </Live>
       </div>
     </section>
   );
@@ -589,8 +721,13 @@ function fmtDate(d: string | null) {
 }
 
 function Experience() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.75', 'end 0.45'] });
+  const lineScale = useSpring(scrollYProgress, { stiffness: 90, damping: 26 });
   return (
-    <section id="experience" className="sw-section" style={{ paddingTop: 0 }}>
+    <section id="experience" className="sw-section sw-live-section" style={{ paddingTop: 0 }}>
+      <GhostWord word="Career" reverse />
       <div className="sw-wrap">
         <SectionHead
           eyebrow="Work Experience"
@@ -600,9 +737,14 @@ function Experience() {
             </>
           }
         />
-        <div className="sw-exp">
-          {experience.map((job) => (
-            <Reveal key={job.id} y={30}>
+        <div className="sw-exp" ref={ref}>
+          <motion.span
+            className="sw-exp-progress"
+            style={reduce ? undefined : { scaleY: lineScale }}
+            aria-hidden="true"
+          />
+          {experience.map((job, i) => (
+            <Live key={job.id} y={64} x={i % 2 ? 40 : -40} scale={0.97} amount={0.28}>
               <article className="sw-exp-row">
                 <div className="sw-exp-when">
                   {fmtDate(job.startDate)} —{' '}
@@ -628,7 +770,7 @@ function Experience() {
                   </div>
                 </div>
               </article>
-            </Reveal>
+            </Live>
           ))}
         </div>
       </div>
@@ -928,7 +1070,7 @@ export function SoftwareProjectsPage() {
   return (
     <div className="sw-page">
       <div className="sw-wrap">
-        <Reveal>
+        <Live y={64} scale={0.96} amount={0.3}>
           <span className="sw-eyebrow">Software Archive</span>
           <h1 className="sw-display">
             All <span className="sw-serif">projects</span>
@@ -936,7 +1078,7 @@ export function SoftwareProjectsPage() {
           <p className="lead">
             SaaS products, platforms, and full-stack applications — every one built end to end.
           </p>
-        </Reveal>
+        </Live>
         <div className="sw-filters" aria-label="Filter projects">
           {FILTERS.map((f) => (
             <button key={f} type="button" aria-pressed={filter === f} className={filter === f ? 'is-active' : ''} onClick={() => setFilter(f)}>
@@ -986,7 +1128,7 @@ export function SoftwareProjectDetail() {
   return (
     <div className="sw-page">
       <div className="sw-wrap">
-        <Reveal>
+        <Live y={56} scale={0.97} amount={0.3}>
           <Link to="/projects" className="sw-back">
             <ArrowLeft size={17} /> All Projects
           </Link>
@@ -994,14 +1136,16 @@ export function SoftwareProjectDetail() {
             {project.title}
           </h1>
           <p className="lead">{project.shortDescription}</p>
-        </Reveal>
-        <Reveal delay={0.1}>
+        </Live>
+        <Live delay={0.08} y={80} scale={0.95} amount={0.2}>
           <div className="sw-detail-media">
-            <img src={project.image} alt={project.title} />
+            <Parallax speed={30} className="sw-detail-parallax">
+              <img src={project.image} alt={project.title} />
+            </Parallax>
           </div>
-        </Reveal>
+        </Live>
         <div className="sw-detail-grid">
-          <Reveal>
+          <Live y={56} amount={0.15}>
             <div>
               <h2>Overview</h2>
               <p>{project.longDescription}</p>
@@ -1036,8 +1180,8 @@ export function SoftwareProjectDetail() {
                 </>
               )}
             </div>
-          </Reveal>
-          <Reveal delay={0.12}>
+          </Live>
+          <Live delay={0.1} y={56} x={36} amount={0.2}>
             <aside className="sw-side-card">
               <dl>
                 <div>
@@ -1077,7 +1221,7 @@ export function SoftwareProjectDetail() {
                 Build Something Similar <ArrowDown size={16} style={{ transform: 'rotate(-90deg)' }} />
               </a>
             </aside>
-          </Reveal>
+          </Live>
         </div>
       </div>
     </div>
