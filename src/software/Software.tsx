@@ -144,6 +144,130 @@ function scrollToSection(section: string) {
   window.scrollTo({ top, behavior: 'smooth' });
 }
 
+
+/* ---------------- Intro + scroll companion ----------------
+   Opening moment: colour fields collide, the AE mark lands, an eagle
+   cuts across, then the curtain splits into the hero. Fast + skippable. */
+
+function EagleMark({ className = '' }: { className?: string }) {
+  return (
+    <svg className={`sw-eagle-svg ${className}`} viewBox="0 0 120 72" fill="none" aria-hidden="true">
+      <path className="wing wing-l" d="M58 34C42 14 22 6 4 10c10 4 16 10 20 18-6-1-12 0-18 3 14 8 32 10 50 6l2-3Z" fill="currentColor" />
+      <path className="wing wing-r" d="M62 34c16-20 36-28 54-24-10 4-16 10-20 18 6-1 12 0 18 3-14 8-32 10-50 6l-2-3Z" fill="currentColor" opacity="0.82" />
+      <path d="M60 24c5 0 9 4 9 10 0 10-4 20-9 28-5-8-9-18-9-28 0-6 4-10 9-10Z" fill="currentColor" />
+      <path d="M60 18l10 5-8 3-2 6-3-7-8-2 7-5h4Z" fill="#f3f0e9" />
+      <path d="M68 21l9 2-8 5-1-7Z" fill="#e8a33d" />
+      <path d="M52 58l8 10 8-10-8 3-8-3Z" fill="currentColor" opacity="0.75" />
+    </svg>
+  );
+}
+
+function Intro({ onDone }: { onDone: () => void }) {
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (reduce) { onDone(); return undefined; }
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const t = window.setTimeout(onDone, 2050);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') onDone(); };
+    window.addEventListener('keydown', onKey);
+    return () => { window.clearTimeout(t); window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [onDone, reduce]);
+
+  if (reduce) return null;
+  const name = 'ABDALLA ELNAGAR';
+  return (
+    <motion.div
+      className="sw-intro"
+      role="dialog" aria-label="Intro animation"
+      initial={{ clipPath: 'inset(0 0 0 0)' }}
+      exit={{ clipPath: 'inset(0 0 100% 0)', transition: { duration: 0.72, ease: EASE } }}
+      onClick={onDone}
+    >
+      <motion.span className="sw-intro-blob blob-blue"
+        initial={{ x: '-62vw', y: '-38vh', scale: 0.55 }}
+        animate={{ x: '-13vw', y: '-6vh', scale: 1 }}
+        transition={{ duration: 0.82, ease: [0.7, 0, 0.2, 1] }} />
+      <motion.span className="sw-intro-blob blob-ink"
+        initial={{ x: '62vw', y: '40vh', scale: 0.5 }}
+        animate={{ x: '13vw', y: '7vh', scale: 1 }}
+        transition={{ duration: 0.82, ease: [0.7, 0, 0.2, 1] }} />
+      <motion.span className="sw-intro-blob blob-amber"
+        initial={{ x: '55vw', y: '-42vh', scale: 0.35 }}
+        animate={{ x: '4vw', y: '-13vh', scale: 0.72 }}
+        transition={{ duration: 0.78, delay: 0.06, ease: [0.7, 0, 0.2, 1] }} />
+      {[0, 1, 2].map((i) => (
+        <motion.span key={i} className="sw-intro-ring"
+          initial={{ scale: 0.25, opacity: 0 }}
+          animate={{ scale: 1 + i * 0.55, opacity: [0, 0.55, 0] }}
+          transition={{ duration: 0.95, delay: 0.72 + i * 0.13, ease: 'easeOut' }} />
+      ))}
+      <motion.div className="sw-intro-eagle"
+        initial={{ x: '-58vw', y: '16vh', rotate: -7, opacity: 0 }}
+        animate={{ x: '58vw', y: '-18vh', rotate: 5, opacity: [0, 1, 1, 0.9] }}
+        transition={{ duration: 1.55, delay: 0.38, ease: [0.45, 0, 0.25, 1] }}>
+        <EagleMark />
+      </motion.div>
+      <div className="sw-intro-center">
+        <motion.img src="/logo.png" alt="AE" className="sw-intro-logo"
+          initial={{ scale: 2.6, opacity: 0, rotate: -7, filter: 'blur(10px)' }}
+          animate={{ scale: 1, opacity: 1, rotate: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.72, delay: 0.68, ease: EASE }} />
+        <div className="sw-intro-name" aria-hidden="true">
+          {name.split('').map((ch, i) => (
+            <motion.span key={i}
+              initial={{ y: 34, opacity: 0, rotate: i % 2 ? 7 : -7 }}
+              animate={{ y: 0, opacity: 1, rotate: 0 }}
+              transition={{ duration: 0.55, delay: 0.95 + i * 0.035, ease: EASE }}>
+              {ch === ' ' ? '\u00A0' : ch}
+            </motion.span>
+          ))}
+        </div>
+        <motion.p className="sw-intro-tag"
+          initial={{ opacity: 0, letterSpacing: '0.65em' }}
+          animate={{ opacity: 1, letterSpacing: '0.34em' }}
+          transition={{ duration: 0.7, delay: 1.35, ease: EASE }}>
+          BUILD · SOLVE · SCALE
+        </motion.p>
+      </div>
+      <button type="button" className="sw-intro-skip" onClick={(e) => { e.stopPropagation(); onDone(); }}>
+        Skip intro
+      </button>
+    </motion.div>
+  );
+}
+
+/* A small eagle that travels the page with the scroll: it drifts from
+   side to side, banks into its turns, and flaps faster the faster you
+   scroll. Decorative only — never blocks content. */
+function ScrollEagle() {
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smooth = useSpring(scrollYProgress, { stiffness: 55, damping: 22, mass: 0.6 });
+  const x = useTransform(smooth, [0, 0.16, 0.34, 0.52, 0.7, 0.86, 1],
+    ['72vw', '8vw', '78vw', '10vw', '74vw', '12vw', '68vw']);
+  const y = useTransform(smooth, [0, 1], ['12vh', '78vh']);
+  const rotate = useTransform(smooth, [0, 0.16, 0.34, 0.52, 0.7, 0.86, 1],
+    [10, -14, 12, -14, 12, -12, 8]);
+  const scaleX = useTransform(smooth, [0, 0.15, 0.17, 0.33, 0.35, 0.51, 0.53, 0.69, 0.71, 0.85, 0.87, 1],
+    [-1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1, 1]);
+  const opacity = useTransform(smooth, [0, 0.03, 0.94, 1], [0, 0.92, 0.92, 0.35]);
+  const { scrollY } = useScroll();
+  const velocity = useVelocity(scrollY);
+  const flap = useTransform(velocity, [-2200, 0, 2200], [0.32, 1.15, 0.32]);
+  const flapSmooth = useSpring(flap, { stiffness: 90, damping: 24 });
+  const [flapDur, setFlapDur] = useState(1.15);
+  useEffect(() => flapSmooth.on('change', (v) => setFlapDur(Math.max(0.3, Math.min(1.2, v)))), [flapSmooth]);
+  if (reduce) return null;
+  return (
+    <motion.div className="sw-scroll-eagle" aria-hidden="true"
+      style={{ x, y, rotate, scaleX, opacity, ['--flap' as string]: `${flapDur}s` }}>
+      <span className="sw-eagle-trail" />
+      <EagleMark />
+    </motion.div>
+  );
+}
+
 /* ---------------- Header / Footer / Layout ---------------- */
 
 function SoftwareHeader() {
@@ -350,7 +474,7 @@ function MagneticLink({
   );
 }
 
-function Hero() {
+function Hero({ started = true }: { started?: boolean }) {
   const { profile, projects } = usePortfolio();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
@@ -386,7 +510,7 @@ function Hero() {
           style={reduce ? undefined : { opacity: fadeOut }}
           className="sw-hero-meta"
           initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
           transition={{ duration: 0.7, ease: EASE }}
         >
           <span>
@@ -402,13 +526,13 @@ function Hero() {
           style={reduce ? undefined : { y: titleY, scale: titleScale, opacity: fadeOut, transformOrigin: 'left center' }}
         >
           <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.06em', marginBottom: '-0.06em' }}>
-            <motion.span className="row" variants={line} initial="hidden" animate="show" custom={0}>
+            <motion.span className="row" variants={line} initial="hidden" animate={started ? "show" : "hidden"} custom={0}>
               Abdalla
               <img className="sw-hero-photo" src="/images/abdalla.jpg" alt="" />
             </motion.span>
           </span>
           <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.08em' }}>
-            <motion.span className="row outline" variants={line} initial="hidden" animate="show" custom={1}>
+            <motion.span className="row outline" variants={line} initial="hidden" animate={started ? "show" : "hidden"} custom={1}>
               Elnagar
             </motion.span>
           </span>
@@ -418,7 +542,7 @@ function Hero() {
           <motion.p
             className="sw-hero-role"
             initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.85, delay: 0.45, ease: EASE }}
           >
             Full Stack Software Engineer building{' '}
@@ -427,7 +551,7 @@ function Hero() {
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.85, delay: 0.58, ease: EASE }}
           >
             <p className="sw-hero-desc">{profile.tagline}. From first sketch to deployed product, with real users on the other side.</p>
@@ -450,43 +574,35 @@ function Hero() {
           </motion.div>
         </motion.div>
 
-        <motion.div className="sw-hero-strip" style={{ y: stripY }}>
+        <motion.nav className="sw-hero-index" aria-label="Featured work index" style={reduce ? undefined : { y: stripY }}>
           {[
-            benaa && (
-              <figure className="sw-hero-card" key="benaa" style={{ margin: 0 }}>
-                <img src={benaa.image} alt="Benaa construction management SaaS" />
-                <figcaption>Benaa — Construction SaaS</figcaption>
-              </figure>
-            ),
-            naja && (
-              <figure className="sw-hero-card" key="naja" style={{ margin: 0 }}>
-                <img src={naja.image} alt="naja Islamic app" />
-                <figcaption>naja — Islamic App</figcaption>
-              </figure>
-            ),
-            <div className="sw-hero-card sw-hero-card--type" key="gmdware">
-              <span className="small">Software Studio</span>
-              <span className="big">
-                GMD
-                <br />
-                ware
-              </span>
-              <span className="small">Build. Solve. Scale.</span>
-            </div>,
-          ]
-            .filter(Boolean)
-            .map((card, i) => (
-              <motion.div key={i} style={reduce ? undefined : { y: cardYs[i] }}>
-                <motion.div
-                  initial={{ opacity: 0, y: 60, rotate: i === 1 ? 1.5 : -1 }}
-                  animate={{ opacity: 1, y: 0, rotate: 0 }}
-                  transition={{ duration: 0.95, delay: 0.65 + i * 0.13, ease: EASE }}
-                >
-                  {card}
-                </motion.div>
-              </motion.div>
-            ))}
-        </motion.div>
+            benaa && { key: 'benaa', no: '01', name: 'Benaa', meta: 'Construction Management SaaS', img: benaa.image },
+            naja && { key: 'naja', no: '02', name: 'naja', meta: 'Islamic App — Prayer, Quran, Adhkar', img: naja.image },
+            { key: 'gmdware', no: '03', name: 'GMDware', meta: 'Software Studio — Build. Solve. Scale.', img: '' },
+          ].filter(Boolean).map((item, i) => {
+            const row = item as { key: string; no: string; name: string; meta: string; img: string };
+            return (
+              <motion.a
+                key={row.key}
+                href="/#projects"
+                className="sw-hero-index-row"
+                onClick={(e) => { e.preventDefault(); scrollToSection('projects'); }}
+                initial={{ opacity: 0, y: 44 }}
+                animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 44 }}
+                transition={{ duration: 0.85, delay: 0.72 + i * 0.12, ease: EASE }}
+                style={reduce ? undefined : { y: cardYs[i] }}
+              >
+                <span className="no">{row.no}</span>
+                <span className="name">{row.name}</span>
+                <span className="meta">{row.meta}</span>
+                {row.img
+                  ? <span className="thumb"><img src={row.img} alt="" loading="lazy" /></span>
+                  : <span className="thumb thumb--type">GMD</span>}
+                <span className="go"><ArrowUpRight size={19} /></span>
+              </motion.a>
+            );
+          })}
+        </motion.nav>
       </div>
 
       <motion.div className="sw-marquee" aria-hidden="true" style={reduce ? undefined : { skewX: marqueeSkew }}>
@@ -1030,6 +1146,15 @@ export function ProjectModal({
 export function SoftwareHome() {
   const [selected, setSelected] = useState<PortfolioProject | null>(null);
   const location = useLocation();
+  const [introDone, setIntroDone] = useState<boolean>(() => {
+    try {
+      return Boolean(location.hash) || sessionStorage.getItem('sw-intro-seen') === '1';
+    } catch { return Boolean(location.hash); }
+  });
+  const finishIntro = () => {
+    try { sessionStorage.setItem('sw-intro-seen', '1'); } catch { /* private mode */ }
+    setIntroDone(true);
+  };
 
   useEffect(() => {
     if (!location.hash) return undefined;
@@ -1039,7 +1164,9 @@ export function SoftwareHome() {
 
   return (
     <>
-      <Hero />
+      <AnimatePresence>{!introDone && <Intro onDone={finishIntro} />}</AnimatePresence>
+      {introDone && <ScrollEagle />}
+      <Hero started={introDone} />
       <About />
       <Skills />
       <Projects onOpen={setSelected} />
