@@ -13,7 +13,6 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 // Components
 import Layout from './components/layout/Layout';
 import ErrorBoundary from './components/common/ErrorBoundary';
-import SoftwareBackdrop from './components/common/SoftwareBackdrop';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { useEffect } from 'react';
 
@@ -46,10 +45,7 @@ function Shell() {
   }, [isIt]);
 
   return (
-      <div className={`min-h-screen relative overflow-x-hidden ${isIt ? 'bg-[#020617]' : 'bg-[#050b14]'}`}>
-        {/* Editorial product-studio backdrop belongs to the software identity only */}
-        {!isIt && <SoftwareBackdrop />}
-        
+      <div className={`min-h-screen relative overflow-x-hidden ${isIt ? 'bg-[#020617]' : 'bg-[#f3f0e9]'}`}>
         <Toaster
           position="bottom-right"
           toastOptions={{
@@ -62,10 +58,12 @@ function Shell() {
                   backdropFilter: 'blur(12px)',
                 }
               : {
-                  background: '#000000',
-                  color: '#fff',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  borderRadius: '12px',
+                  background: '#12141a',
+                  color: '#f7f4ec',
+                  border: '1px solid rgba(18, 20, 26, 0.2)',
+                  borderRadius: '14px',
+                  fontFamily: 'Inter, system-ui, sans-serif',
+                  fontWeight: 600,
                 },
           }}
         />
