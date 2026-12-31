@@ -753,12 +753,15 @@ function ProjectRow({
   const imgScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.14, 1.04, 1.1]);
   const ghostY = useTransform(scrollYProgress, [0, 1], [70, -70]);
   const textY = useTransform(scrollYProgress, [0, 1], [44, -44]);
+  const reveal = useTransform(scrollYProgress, [0.02, 0.38], index % 2 ? [100, 0] : [0, 0]);
+  const revealR = useTransform(scrollYProgress, [0.02, 0.38], index % 2 ? [0, 0] : [100, 0]);
+  const mediaClip = useTransform([reveal, revealR], ([l, r]: number[]) => `inset(0% ${r}% 0% ${l}%)`);
   const reduce = useReducedMotion();
 
   return (
     <Live y={36} x={index % 2 ? 150 : -150} scale={0.97} rotate={index % 2 ? 1.1 : -1.1} amount={0.16} className="sw-project-wrap">
       <button type="button" className="sw-project" ref={ref} onClick={() => onOpen(project)} aria-label={`Open ${project.title}`}>
-        <span className="sw-project-media">
+        <motion.span className="sw-project-media" style={reduce ? undefined : { clipPath: mediaClip }}>
           <motion.img
             src={project.image}
             alt={project.title}
@@ -772,7 +775,7 @@ function ProjectRow({
           <span className="sw-project-open">
             <ArrowUpRight size={20} />
           </span>
-        </span>
+        </motion.span>
         <motion.span className="sw-project-text" style={reduce ? undefined : { y: textY }}>
           <span className="sw-project-meta">
             0{index + 1} — {project.category}
