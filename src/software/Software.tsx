@@ -756,7 +756,7 @@ function ProjectRow({
   const reduce = useReducedMotion();
 
   return (
-    <Live y={90} scale={0.95} rotate={index % 2 ? 0.7 : -0.7} amount={0.18} className="sw-project-wrap">
+    <Live y={36} x={index % 2 ? 150 : -150} scale={0.97} rotate={index % 2 ? 1.1 : -1.1} amount={0.16} className="sw-project-wrap">
       <button type="button" className="sw-project" ref={ref} onClick={() => onOpen(project)} aria-label={`Open ${project.title}`}>
         <span className="sw-project-media">
           <motion.img
