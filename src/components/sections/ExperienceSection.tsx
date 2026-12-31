@@ -22,10 +22,7 @@ const ExperienceSection = () => {
       id="experience"
       className="py-24 md:py-36 bg-transparent relative overflow-hidden"
     >
-      {/* Background ambient lighting */}
-      <div className="absolute inset-0 opacity-10 pointer-events-none">
-        <div className="absolute top-0 left-1/2 w-[450px] h-[450px] bg-nebulaPurple/10 rounded-full blur-[140px]" />
-      </div>
+      <div aria-hidden="true" className="software-outline-text pointer-events-none absolute right-0 top-6 select-none text-[clamp(4.5rem,13vw,11rem)] font-black uppercase leading-none tracking-tighter">Path</div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
@@ -35,12 +32,13 @@ const ExperienceSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7, ease: 'easeOut' }}
-          className="text-center mb-24"
+          className="mb-16 max-w-3xl"
         >
-          <h2 className="text-4xl md:text-5xl font-black mb-4">
-            Work <span className="gradient-text font-black">Experience</span>
+          <p className="mb-4 font-mono text-[10px] font-black uppercase tracking-[0.24em] text-cyan-300">Professional path</p>
+          <h2 className="text-[clamp(2.7rem,7vw,5.8rem)] font-black uppercase leading-[0.92] tracking-[-0.045em] text-white">
+            Work <span className="gradient-text">Experience</span>
           </h2>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto font-medium">
+          <p className="mt-5 text-slate-400 text-lg max-w-2xl font-medium leading-relaxed">
             My professional experience, training, and education.
           </p>
         </motion.div>
@@ -62,7 +60,7 @@ const ExperienceSection = () => {
               key={exp.id}
               className="relative pl-8 md:pl-12 pb-12 last:pb-0 z-10"
             >
-              {/* Experience Dot with Outer Pulsing Orbit */}
+              {/* Timeline marker */}
               <div className="absolute left-0 md:left-2 top-1.5">
                 <motion.div
                   initial={{ scale: 0 }}
@@ -74,13 +72,13 @@ const ExperienceSection = () => {
                   <BriefcaseIcon className="w-4 h-4 text-white" />
                 </motion.div>
                 
-                <span className="absolute -inset-1 rounded-full border border-primary/20 bg-transparent blur-[1px] animate-ping opacity-40 pointer-events-none" />
+                
               </div>
 
               {/* Content Card */}
               <motion.div
-                initial={{ opacity: 0, x: 45 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, x: index % 2 === 0 ? 54 : -54, y: 34, rotate: index % 2 === 0 ? 0.8 : -0.8 }}
+                whileInView={{ opacity: 1, x: 0, y: 0, rotate: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: index * 0.08 }}
                 whileHover={{ x: 6 }}
@@ -112,7 +110,7 @@ const ExperienceSection = () => {
                     </div>
                   </div>
 
-                  {/* Active orbit badge */}
+                  {/* Current role badge */}
                   {exp.current && (
                     <span className="px-3.5 py-1.5 bg-green-500/10 text-green-400 text-[9px] font-bold rounded-full border border-green-500/20 uppercase tracking-widest font-mono">
                       CURRENT ROLE
@@ -164,7 +162,7 @@ const ExperienceSection = () => {
           ))}
         </div>
 
-        {/* Download Transmission log */}
+        {/* Download CV */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -175,7 +173,7 @@ const ExperienceSection = () => {
           <a
             href="/Abdalla_Elnagar_cv.pdf"
             download
-            className="inline-flex items-center gap-2.5 btn-primary px-8 py-4 text-xs font-bold uppercase tracking-widest shadow-lg shadow-primary/20 hover:shadow-primary/45 rounded-xl font-mono text-dark-950"
+            className="inline-flex items-center gap-2.5 btn-primary rounded-full px-8 py-4 text-xs font-bold uppercase tracking-widest shadow-lg shadow-primary/20 hover:shadow-primary/45 rounded-xl font-mono text-dark-950"
           >
             <Download className="w-5 h-5 text-dark-950" />
             <span>Download CV</span>

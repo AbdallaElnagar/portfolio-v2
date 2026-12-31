@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 
 export interface Project {
   id: string;
@@ -26,61 +27,70 @@ interface ProjectCardProps {
   onClick?: () => void;
 }
 
+/**
+ * Editorial product card. Cards arrive from alternating offsets and settle
+ * into the grid — an assembling motion, not a decorative orbit.
+ */
 export default function ProjectCard({ project, index = 0, onClick }: ProjectCardProps) {
-  const floatDuration = 4 + (index % 3) * 1.2;
-  const floatDelay = (index % 4) * 0.3;
+  const reduceMotion = useReducedMotion();
+  const fromLeft = index % 2 === 0;
 
   return (
-    <div className="flex flex-col items-center select-none bg-transparent py-4 shrink-0">
-      {/* Floating Node */}
-      <motion.div
-        animate={{ y: [-6, 6, -6] }}
-        transition={{
-          duration: floatDuration,
-          delay: floatDelay,
-          repeat: Infinity,
-          ease: 'easeInOut',
-        }}
+    <motion.article
+      initial={
+        reduceMotion
+          ? { opacity: 0 }
+          : { opacity: 0, x: fromLeft ? -54 : 54, y: 42, rotate: fromLeft ? -1.4 : 1.4, scale: 0.97 }
+      }
+      whileInView={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: 0.72, delay: (index % 3) * 0.09, ease: [0.16, 1, 0.3, 1] }}
+      className="group h-full"
+    >
+      <button
+        type="button"
         onClick={onClick}
-        className="relative cursor-pointer group flex flex-col items-center"
+        className="flex h-full w-full flex-col overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#071423]/92 text-left shadow-[0_24px_60px_rgba(0,0,0,0.42)] transition duration-500 hover:-translate-y-1.5 hover:border-cyan-300/45 hover:shadow-[0_32px_80px_rgba(8,145,178,0.18)]"
+        aria-label={`Open ${project.title}`}
       >
-        {/* Sharp Cyber Cyan thin tilted orbital ring */}
-        <div className="absolute border border-cyan-400/35 rounded-full w-[136%] h-[32%] top-[34%] -left-[18%] rotate-[-10deg] pointer-events-none z-0 group-hover:border-cyan-400/70 group-hover:scale-102 transition-all duration-500" />
-        
-        {/* Orbiting dust particle */}
-        <div className="absolute inset-0 pointer-events-none z-0">
-          <motion.div 
-            animate={{ rotate: 360 }}
-            transition={{ duration: 10 + index * 3, repeat: Infinity, ease: 'linear' }}
-            className="absolute inset-x-0 w-full h-full"
-          >
-            <span className="absolute top-[12%] left-[18%] w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
-          </motion.div>
-        </div>
-
-        {/* Planet Core Sphere */}
-        <div className="relative aspect-square w-40 h-40 rounded-full overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.9),0_0_20px_rgba(6,182,212,0.05)] border border-white/10 bg-black z-10 transition-all duration-500 group-hover:scale-105 group-hover:border-cyan-400/60 group-hover:shadow-cyber">
+        <span className="relative block aspect-[16/10] overflow-hidden bg-[#0a1c30]">
           <img
             src={project.image}
             alt={project.title}
             loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 rounded-full"
+            className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]"
           />
-
-          {/* Atmospherical reflection */}
-          <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-transparent via-white/5 to-white/10 shadow-[inset_12px_-12px_25px_rgba(0,0,0,0.95),inset_-8px_8px_30px_rgba(255,255,255,0.05)] pointer-events-none z-15" />
-          
-          {/* Inner atmospheric pulse */}
-          <div className="absolute -inset-0.5 rounded-full border border-cyan-400/10 bg-transparent blur-[0.5px] pointer-events-none group-hover:border-cyan-400/40 transition-colors duration-500 z-20 animate-pulse" />
-        </div>
-
-        {/* Info Telemetry Label */}
-        <div className="mt-5 flex flex-col items-center text-center">
-          <span className="text-xs font-bold uppercase tracking-wider font-mono text-[#e0f2fe] group-hover:text-cyan-400 transition-colors duration-300">
-            {project.title.split(' – ')[0]}
+          <span className="absolute inset-0 bg-gradient-to-t from-[#050b14]/72 via-transparent to-transparent" />
+          {project.badge && (
+            <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 font-mono text-[9px] font-black uppercase tracking-[0.16em] text-cyan-200 backdrop-blur">
+              {project.badge}
+            </span>
+          )}
+          <span className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur transition duration-300 group-hover:bg-cyan-400 group-hover:text-black">
+            <ArrowUpRight className="h-4 w-4" />
           </span>
-        </div>
-      </motion.div>
-    </div>
+        </span>
+
+        <span className="flex flex-1 flex-col p-6">
+          <span className="mb-2 font-mono text-[10px] font-black uppercase tracking-[0.2em] text-cyan-300">
+            {project.category}
+          </span>
+          <span className="text-xl font-black leading-tight text-white">{project.title}</span>
+          <span className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-400">
+            {project.shortDescription}
+          </span>
+          <span className="mt-auto flex flex-wrap gap-2 pt-6">
+            {project.technologies.slice(0, 4).map((tech) => (
+              <span
+                key={tech}
+                className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-slate-300"
+              >
+                {tech}
+              </span>
+            ))}
+          </span>
+        </span>
+      </button>
+    </motion.article>
   );
 }

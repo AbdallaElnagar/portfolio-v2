@@ -1,256 +1,192 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Cloud, Database, Download, Monitor, Server } from 'lucide-react';
 import { personalInfo, stats } from '../../data/portfolioData';
-import { Monitor, Server, Database, Cloud, Download } from 'lucide-react';
-import { useState, useEffect } from 'react';
+
+const badges = [
+  { text: 'Full Stack', icon: Monitor, className: '-left-3 top-8 sm:-left-8' },
+  { text: 'Backend Systems', icon: Server, className: '-right-3 top-24 sm:-right-8' },
+  { text: 'Database Design', icon: Database, className: '-left-3 bottom-28 sm:-left-8' },
+  { text: 'Cloud & DevOps', icon: Cloud, className: '-right-3 bottom-10 sm:-right-8' },
+];
+
+const capabilities = [
+  {
+    icon: Monitor,
+    title: 'Frontend Development',
+    desc: 'Responsive, accessible interfaces with React, TypeScript, and modern UI components.',
+  },
+  {
+    icon: Server,
+    title: 'Backend & APIs',
+    desc: 'Secure APIs and business logic with Node.js, Express, authentication, and SQL/NoSQL databases.',
+  },
+];
 
 const AboutSection = () => {
-  // Angle state for the 3D orbital badge path
-  const [angle, setAngle] = useState(0);
-  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1200);
-
-  useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  useEffect(() => {
-    let animFrame: number;
-    const tick = () => {
-      setAngle((prev) => (prev + 0.4) % 360);
-      animFrame = requestAnimationFrame(tick);
-    };
-    animFrame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(animFrame);
-  }, []);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.12,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, x: 40 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-    },
-  };
-
-  // Orbital badges list
-  const badges = [
-    { text: 'Full Stack', icon: <Monitor className="w-3.5 h-3.5" /> },
-    { text: 'Backend Systems', icon: <Server className="w-3.5 h-3.5" /> },
-    { text: 'Database Design', icon: <Database className="w-3.5 h-3.5" /> },
-    { text: 'Cloud & DevOps', icon: <Cloud className="w-3.5 h-3.5" /> },
-  ];
+  const reduceMotion = useReducedMotion();
 
   return (
-    <section id="about" className="py-24 md:py-36 relative overflow-hidden bg-transparent">
-      {/* Cosmic background glows */}
-      <div className="absolute inset-0 opacity-10 pointer-events-none">
-        <div className="absolute top-1/4 right-0 w-[450px] h-[450px] bg-cosmicBlue/15 rounded-full blur-[130px]" />
-        <div className="absolute bottom-1/4 left-0 w-[450px] h-[450px] bg-nebulaPurple/15 rounded-full blur-[130px]" />
+    <section id="about" className="relative overflow-hidden bg-transparent py-24 md:py-32">
+      <div
+        aria-hidden="true"
+        className="software-outline-text pointer-events-none absolute right-0 top-6 select-none text-[clamp(5rem,15vw,13rem)] font-black uppercase leading-none tracking-tighter"
+      >
+        About
       </div>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Header */}
+      <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 34 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.7, ease: 'easeOut' }}
-          className="text-center mb-24"
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-16 max-w-3xl"
         >
-          <h2 className="text-4xl md:text-5xl font-black mb-4">
+          <p className="mb-4 font-mono text-[10px] font-black uppercase tracking-[0.24em] text-cyan-300">
+            Professional profile
+          </p>
+          <h2 className="text-[clamp(2.7rem,7vw,5.8rem)] font-black uppercase leading-[0.92] tracking-[-0.045em] text-white">
             About <span className="gradient-text">Me</span>
           </h2>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto font-medium">
-            Founder of GMDware and a Full Stack Software Engineer focused on clear, reliable software products.
+          <p className="mt-5 max-w-2xl text-lg font-medium leading-relaxed text-slate-400">
+            Founder of GMDware and a Full Stack Software Engineer focused on clear,
+            reliable software products.
           </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-20 items-center max-w-6xl mx-auto">
-          {/* Left: 3D Orbiting Badges & Glass Profile Sphere */}
-          <div className="flex justify-center items-center relative min-h-[25rem] sm:min-h-[30rem] lg:min-h-[32rem] order-2 lg:order-1 select-none">
-            
-            {/* Core Planet Glow */}
-            <div className="absolute w-72 h-72 sm:w-[480px] sm:h-[480px] rounded-full bg-gradient-to-tr from-primary/10 to-cosmicBlue/20 blur-3xl opacity-60 animate-pulse pointer-events-none" />
-
-            {/* Profile Planet core */}
-            <div className="relative w-56 h-56 sm:w-72 sm:h-72 md:w-80 md:h-80 lg:w-[360px] lg:h-[360px] rounded-full z-20 flex items-center justify-center">
-              
-              {/* Planetary Atmosphere Ring */}
-              <div 
-                className="absolute w-[140%] h-[32%] border border-white/15 rounded-full pointer-events-none z-10"
-                style={{
-                  transform: 'rotate(-12deg) rotateX(72deg)',
-                  boxShadow: '0 0 30px rgba(56, 189, 248, 0.08), inset 0 0 20px rgba(255, 255, 255, 0.03)',
-                  background: 'radial-gradient(ellipse at center, rgba(56,189,248,0.01) 0%, transparent 80%)'
-                }}
-              />
-
-              {/* Main Planet Core containing image */}
-              <div className="relative w-full h-full rounded-full overflow-hidden p-1.5 bg-gradient-to-tr from-[#38bdf8]/35 via-white/5 to-[#312e81]/35 shadow-[0_0_60px_rgba(56,189,248,0.2)] border border-white/10 backdrop-blur-md">
-                <div className="w-full h-full rounded-full overflow-hidden relative group">
-                  <img
-                    src="/images/porfolio.webp"
-                    alt="Abdalla Elnagar"
-                    className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#020617]/70 via-transparent to-transparent opacity-90" />
-                </div>
-              </div>
-
-              {/* 3D Orbiting Badge Node elements */}
-              {badges.map((badge, idx) => {
-                // Calculate radians offset by 90 degrees per index
-                const radians = ((angle + idx * 90) * Math.PI) / 180;
-                
-                // Ellipse radius values matching the angled ring orientation, dynamically responsive
-                let rx = 150; // horizontal spread
-                let ry = 42;  // vertical depth spread (flat angle)
-                if (windowWidth >= 1024) {
-                  rx = 240;
-                  ry = 66;
-                } else if (windowWidth >= 768) {
-                  rx = 205;
-                  ry = 56;
-                } else if (windowWidth >= 640) {
-                  rx = 185;
-                  ry = 50;
-                }
-                
-                // Trigonometric translation coordinates
-                const x = Math.cos(radians) * rx;
-                const y = Math.sin(radians) * ry;
-                
-                // Depth coordinates: items at bottom (sin > 0) are in front, at top (sin < 0) are behind
-                const scale = 0.82 + Math.sin(radians) * 0.12;
-                const opacity = 0.6 + Math.sin(radians) * 0.4;
-                const zIndex = Math.sin(radians) > 0 ? 30 : 10;
-
-                return (
-                  <div
-                    key={idx}
-                    className="absolute px-3.5 py-2.5 bg-[#000000]/70 border border-white/15 rounded-2xl flex items-center gap-2 shadow-2xl hover:border-primary/50 transition-all duration-300 pointer-events-auto cursor-default text-[10px] font-bold text-gray-300 uppercase tracking-widest font-mono"
-                    style={{
-                      left: '50%',
-                      top: '50%',
-                      transform: `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${scale})`,
-                      opacity,
-                      zIndex,
-                    }}
-                  >
-                    <div className="p-1 bg-[#38bdf8]/10 rounded-lg text-[#38bdf8] shrink-0">
-                      {badge.icon}
-                    </div>
-                    <span>{badge.text}</span>
-                  </div>
-                );
-              })}
-
-              {/* Console Telemetry Ping */}
-              <div className="absolute -bottom-8 bg-[#000000]/60 border border-white/10 px-4 py-1.5 rounded-full flex items-center gap-2 backdrop-blur-md shadow-lg z-30">
-                <span className="w-2 h-2 rounded-full bg-primary" />
-                <span className="text-[9px] text-[#e0f2fe] font-bold uppercase tracking-widest font-mono">GMDware · Full Stack</span>
-              </div>
-
-            </div>
-          </div>
-
-          {/* Right: Profile Info Content */}
+        <div className="mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-2 lg:gap-20">
           <motion.div
-            variants={containerVariants}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -56, rotate: -1.5 }}
+            whileInView={{ opacity: 1, x: 0, rotate: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="relative mx-auto w-full max-w-[430px] px-5 sm:px-8"
+          >
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-10 top-8 h-full rotate-[4deg] rounded-[2rem] border border-cyan-300/20 bg-cyan-400/[0.06]"
+            />
+            <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-[#081626] shadow-[0_34px_90px_rgba(0,0,0,0.52)]">
+              <img
+                src="/images/porfolio.webp"
+                alt="Abdalla Elnagar"
+                className="aspect-[4/5] w-full object-cover"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050b14] via-[#050b14]/72 to-transparent px-6 pb-6 pt-20">
+                <img src="/logo.png" alt="AE" className="mb-3 h-9 w-auto" />
+                <p className="font-mono text-[10px] font-black uppercase tracking-[0.2em] text-cyan-200">
+                  GMDware · Full Stack
+                </p>
+              </div>
+            </div>
+
+            {badges.map((badge, index) => {
+              const Icon = badge.icon;
+              return (
+                <motion.div
+                  key={badge.text}
+                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.9 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{ duration: 0.55, delay: 0.18 + index * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  className={`absolute z-10 flex items-center gap-2 rounded-2xl border border-white/15 bg-[#071423]/94 px-3.5 py-2.5 font-mono text-[9px] font-black uppercase tracking-[0.14em] text-slate-200 shadow-2xl backdrop-blur ${badge.className}`}
+                >
+                  <span className="rounded-lg bg-cyan-400/12 p-1.5 text-cyan-300">
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                  {badge.text}
+                </motion.div>
+              );
+            })}
+          </motion.div>
+
+          <motion.div
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            className="space-y-8 order-1 lg:order-2"
+            viewport={{ once: true, amount: 0.18 }}
+            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.12 } } }}
+            className="space-y-8"
           >
-            <motion.div variants={itemVariants}>
-              <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-widest mb-3 font-mono">
-                Professional Profile
-              </div>
-              <h3 className="text-3xl sm:text-4xl font-black mb-4 text-white leading-tight">
-                Building <span className="gradient-text font-black">Software Products</span>
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, x: 44 },
+                visible: { opacity: 1, x: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } },
+              }}
+            >
+              <h3 className="text-3xl font-black leading-tight text-white sm:text-5xl">
+                Building <span className="gradient-text">Software Products</span>
               </h3>
-              <p className="text-gray-300 text-sm sm:text-base leading-relaxed font-normal">
-                {personalInfo.bio}
-              </p>
+              <p className="mt-5 leading-relaxed text-slate-300">{personalInfo.bio}</p>
             </motion.div>
 
-            {/* Core Capability highlights */}
             <div className="space-y-4">
-              {[
-                {
-                  icon: <Monitor className="w-5 h-5 text-primary" />,
-                  title: 'Frontend Development',
-                  desc: 'Responsive, accessible interfaces with React, TypeScript, and modern UI components.',
-                },
-                {
-                  icon: <Server className="w-5 h-5 text-indigo-400" />,
-                  title: 'Backend & APIs',
-                  desc: 'Secure APIs and business logic with Node.js, Express, authentication, and SQL/NoSQL databases.',
-                },
-              ].map((cap, i) => (
-                <motion.div
-                  key={i}
-                  variants={itemVariants}
-                  className="glass-card p-5 rounded-2xl border border-white/5 hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 flex items-start gap-4"
-                >
-                  <div className="p-2.5 bg-white/5 border border-white/10 rounded-xl text-primary shrink-0 mt-0.5">
-                    {cap.icon}
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-white mb-1 uppercase text-xs tracking-widest font-mono">{cap.title}</h4>
-                    <p className="text-xs sm:text-sm text-gray-400 leading-relaxed font-normal">{cap.desc}</p>
-                  </div>
-                </motion.div>
-              ))}
+              {capabilities.map((capability) => {
+                const Icon = capability.icon;
+                return (
+                  <motion.div
+                    key={capability.title}
+                    variants={{
+                      hidden: { opacity: 0, x: 44 },
+                      visible: {
+                        opacity: 1,
+                        x: 0,
+                        transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
+                      },
+                    }}
+                    className="glass-card flex items-start gap-4 rounded-3xl p-5 transition hover:border-cyan-300/35"
+                  >
+                    <div className="shrink-0 rounded-2xl border border-white/10 bg-white/[0.05] p-3 text-cyan-300">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h4 className="mb-1 font-mono text-xs font-black uppercase tracking-[0.16em] text-white">
+                        {capability.title}
+                      </h4>
+                      <p className="text-sm leading-relaxed text-slate-400">{capability.desc}</p>
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
 
-            {/* Resume CV link */}
-            <motion.div variants={itemVariants} className="pt-2">
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, x: 44 },
+                visible: { opacity: 1, x: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } },
+              }}
+            >
               <a
-                href={personalInfo.resume}
+                href="/Abdalla_Elnagar_cv.pdf"
                 download
-                className="inline-flex items-center gap-2.5 btn-primary px-8 py-4 text-xs font-bold uppercase tracking-widest shadow-lg shadow-primary/20 hover:shadow-primary/40 rounded-xl"
+                className="btn-primary inline-flex items-center gap-2.5 rounded-full px-8 py-4 font-mono text-[11px] font-black uppercase tracking-[0.18em] text-black"
               >
-                <span>Download CV</span>
-                <Download className="w-4 h-4 text-dark-950" />
+                Download CV
+                <Download className="h-4 w-4" />
               </a>
             </motion.div>
           </motion.div>
         </div>
 
-        {/* Stats metrics */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.8, ease: 'easeOut', delay: 0.15 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-24 max-w-6xl mx-auto"
-        >
+        <div className="mx-auto mt-20 grid max-w-6xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
           {stats.map((stat, index) => (
             <motion.div
-              key={index}
-              whileHover={{ scale: 1.05, y: -4 }}
-              className="glass-card p-6 rounded-2xl text-center border border-white/5 hover:border-primary/20 transition-all duration-300 bg-black/30"
+              key={stat.label}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 42, rotate: index % 2 ? 1.2 : -1.2 }}
+              whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.62, delay: index * 0.09, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={reduceMotion ? undefined : { y: -5 }}
+              className="glass-card rounded-3xl p-6 text-center"
             >
-              <div className="text-3xl sm:text-4xl font-extrabold text-white mb-2 tracking-tight">
+              <div className="mb-2 text-3xl font-black tracking-tight text-white sm:text-4xl">
                 {stat.value}
               </div>
-              <div className="text-[10px] sm:text-xs text-gray-400 font-bold uppercase tracking-widest font-mono">{stat.label}</div>
+              <div className="font-mono text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
+                {stat.label}
+              </div>
             </motion.div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

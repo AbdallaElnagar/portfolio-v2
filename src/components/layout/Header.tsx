@@ -132,12 +132,12 @@ const Header = () => {
             : 'container bg-transparent px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between border-b border-white/5'
         }`}
       >
-        {/* Logo - Gyroscopic spinning AE */}
+        {/* AE letters only */}
         <Link to="/" className="flex items-center space-x-3 group">
           <img src="/logo.png" alt="AE" className="h-12 w-auto" />
         </Link>
 
-        {/* Desktop Navigation Spaceship Console */}
+        {/* Desktop navigation */}
         <div className="hidden md:flex items-center space-x-1.5 bg-black/40 border border-white/10 px-2 py-1.5 rounded-2xl backdrop-blur-md">
           {navigation.map((item) => {
             const isActive = location.pathname.startsWith('/projects')
@@ -155,15 +155,15 @@ const Header = () => {
                 <span className="relative z-10">{item.name}</span>
                 {isActive && (
                   <>
-                    {/* Console capsule */}
+                    {/* Active capsule */}
                     <motion.span
                       layoutId="activeNavBackground"
                       className="absolute inset-0 bg-white/[0.04] border border-white/5 rounded-xl"
                       transition={{ type: 'spring', stiffness: 350, damping: 28 }}
                     />
-                    {/* Glowing Planet Pointer */}
+                    {/* Active indicator */}
                     <motion.span
-                      layoutId="activeNavPlanet"
+                      layoutId="activeNavIndicator"
                       className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-gradient-to-tr from-[#38bdf8] to-indigo-500 shadow-[0_0_8px_#38bdf8,0_0_15px_#1e40af]"
                       transition={{ type: 'spring', stiffness: 350, damping: 28 }}
                     />
@@ -176,14 +176,14 @@ const Header = () => {
 
         <div className="ml-auto flex items-center gap-2">
           <TrackToggle variant="compact" />
-          {/* Console CTA Button */}
+          {/* Contact CTA */}
           <div className="hidden lg:block">
             <Link
               to="/#contact"
               onClick={(e) => handleNavClick(e as any, '/#contact', 'contact')}
               className="relative px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-primary border border-primary/20 rounded-xl overflow-hidden group hover:border-primary/60 transition-all duration-300 shadow-[0_0_15px_rgba(56,189,248,0.1)] hover:shadow-[0_0_25px_rgba(56,189,248,0.25)] flex items-center justify-center"
             >
-              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-primary to-cosmicBlue opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-primary to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               <span className="text-primary group-hover:text-dark-950 transition-colors relative z-10">Let's Talk</span>
             </Link>
           </div>

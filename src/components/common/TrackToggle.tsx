@@ -9,7 +9,7 @@ const options: { value: Track; label: string; icon: any }[] = [
 ];
 
 /**
- * variant="space"    — cyan pill used inside the software hero.
+ * variant="space"    — legacy name for the cyan software pill.
  * variant="cinematic" — glass pill switch used in the IT floating nav.
  * Switching track swaps the entire identity (layout, theme, sections).
  */

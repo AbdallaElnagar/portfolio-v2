@@ -103,11 +103,7 @@ const ContactSection = () => {
 
   return (
     <section id="contact" className="py-24 md:py-36 relative overflow-hidden bg-transparent">
-      {/* Background ambient lighting */}
-      <div className="absolute inset-0 opacity-10 pointer-events-none">
-        <div className="absolute bottom-0 right-0 w-[450px] h-[450px] bg-nebulaPurple/10 rounded-full blur-[140px]" />
-        <div className="absolute top-1/3 left-0 w-[450px] h-[450px] bg-cosmicBlue/10 rounded-full blur-[140px]" />
-      </div>
+      <div aria-hidden="true" className="software-outline-text pointer-events-none absolute -left-2 top-6 select-none text-[clamp(4.5rem,13vw,11rem)] font-black uppercase leading-none tracking-tighter">Hello</div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
@@ -117,12 +113,13 @@ const ContactSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7, ease: 'easeOut' }}
-          className="text-center mb-24"
+          className="mb-16 max-w-4xl"
         >
-          <h2 className="text-4xl md:text-5xl font-black mb-4">
-            Contact <span className="gradient-text font-black">Me</span>
+          <p className="mb-4 font-mono text-[10px] font-black uppercase tracking-[0.24em] text-cyan-300">Contact Me</p>
+          <h2 className="text-[clamp(3.4rem,10vw,8.5rem)] font-black uppercase leading-[0.88] tracking-[-0.05em] text-white">
+            Let&apos;s <span className="gradient-text">Talk</span>
           </h2>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto font-medium">
+          <p className="mt-6 text-slate-400 text-lg max-w-2xl font-medium leading-relaxed">
             Have a project or opportunity in mind? Send me a message and I will reply as soon as possible.
           </p>
         </motion.div>
@@ -153,7 +150,7 @@ const ContactSection = () => {
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: index * 0.08 }}
                   whileHover={{ x: 6 }}
-                  className="glass-card p-5 rounded-2xl border border-white/5 hover:border-primary/30 transition-all duration-300 bg-black/40"
+                  className="glass-card p-5 rounded-3xl border border-white/5 hover:border-primary/30 transition-all duration-300 bg-black/40"
                 >
                   {info.href ? (
                     <a href={info.href} className="flex items-center gap-4">
@@ -211,9 +208,6 @@ const ContactSection = () => {
           >
             <form onSubmit={handleSubmit} className="glass-card p-6 md:p-8 rounded-3xl border border-white/10 space-y-6 relative overflow-hidden bg-black/40">
               
-              {/* Green Laser Scan Sweep Line */}
-              <div className="absolute inset-x-0 w-full h-[1px] bg-green-500/40 pointer-events-none laser-scan z-10" />
-
               {/* Status Header */}
               <div className="flex items-center justify-between pb-4 border-b border-white/5 mb-2 relative z-20">
                 <div className="flex items-center gap-2">

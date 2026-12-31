@@ -4,7 +4,7 @@ import Footer from './Footer';
 import ItLayout from '../it/ItLayout';
 import { usePortfolio } from '../../context/PortfolioContext';
 
-/** Track decides the whole identity: software = space theme, it = ops console. */
+/** Track decides the whole identity: software = editorial product studio, it = ops console. */
 const Layout = () => {
   const { track } = usePortfolio();
   if (track === 'it') return <ItLayout />;

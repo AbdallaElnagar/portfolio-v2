@@ -1,7 +1,8 @@
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { ArrowDown, ArrowRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import MagneticButton from '../common/MagneticButton';
 import { usePortfolio } from '../../context/PortfolioContext';
-import { ArrowRight, ChevronDown } from 'lucide-react';
-import { useState, useEffect } from 'react';
 
 const PHRASES = [
   'scalable web systems',
@@ -10,157 +11,163 @@ const PHRASES = [
   'performant cloud solutions',
 ];
 
+const floatingCards = [
+  {
+    title: 'Benaa',
+    label: 'Construction SaaS',
+    image: '/images/Benaa.png',
+    className: 'right-[4%] top-[16%] w-44 rotate-[4deg] xl:w-52',
+    delay: 0.55,
+    drift: 10,
+  },
+  {
+    title: 'naja',
+    label: 'Islamic app',
+    image: '/images/Naja.png',
+    className: 'bottom-[15%] right-[22%] w-36 -rotate-[5deg] xl:w-44',
+    delay: 0.72,
+    drift: -8,
+  },
+];
+
 const HeroSection = () => {
-  const { profile: personalInfo, track } = usePortfolio();
+  const { profile: personalInfo } = usePortfolio();
   const [phraseIdx, setPhraseIdx] = useState(0);
+  const reduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const cardsY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -72]);
+  const ghostY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : 54]);
 
   useEffect(() => {
-    const id = setInterval(() => setPhraseIdx(p => (p + 1) % PHRASES.length), 3800);
+    if (reduceMotion) return;
+    const id = setInterval(() => setPhraseIdx((p) => (p + 1) % PHRASES.length), 3800);
     return () => clearInterval(id);
-  }, []);
+  }, [reduceMotion]);
 
-  const scrollDown = () =>
-    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+  const scrollTo = (id: string) =>
+    document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+
+  const [firstName, ...restName] = personalInfo.name.split(' ');
+  const lastName = restName.join(' ') || 'Elnagar';
 
   return (
     <section
+      ref={sectionRef}
       id="home"
-      className="min-h-screen relative flex items-center overflow-hidden bg-transparent pt-24 pb-16"
+      className="relative flex min-h-screen items-center overflow-hidden bg-transparent pb-20 pt-32 sm:pt-36"
     >
-      {/* ── Left dark vignette so text is always readable ─────────────── */}
+      {/* Giant ghost word behind the composition */}
+      <motion.div
+        aria-hidden="true"
+        style={{ y: ghostY }}
+        className="software-outline-text pointer-events-none absolute -right-4 top-24 select-none text-[clamp(7rem,22vw,21rem)] font-black uppercase leading-none tracking-tighter"
+      >
+        SW
+      </motion.div>
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          zIndex: 1,
-          background:
-            'linear-gradient(100deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 38%, rgba(0,0,0,0.25) 62%, transparent 100%)',
-        }}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-px bg-gradient-to-b from-transparent via-cyan-300/25 to-transparent sm:left-8 lg:left-16"
       />
 
-      {/* ═══════════════════════════════════════════════════════
-          PLANET EARTH  —  CSS-generated (always renders)
-      ═══════════════════════════════════════════════════════ */}
-      <div
-        className="absolute pointer-events-none select-none"
-        style={{
-          zIndex: 0,
-          right:  'clamp(-120px, -6vw, -40px)',
-          top:    '50%',
-          transform: 'translateY(-50%)',
-          width:  'clamp(340px, 52vw, 700px)',
-          height: 'clamp(340px, 52vw, 700px)',
-        }}
-      >
+      {/* Floating real project cards (desktop composition) */}
+      <motion.div style={{ y: cardsY }} className="pointer-events-none absolute inset-0 z-[1] hidden lg:block" aria-hidden="true">
+        {floatingCards.map((card) => (
+          <motion.figure
+            key={card.title}
+            initial={{ opacity: 0, y: 44, rotate: 0 }}
+            animate={{ opacity: 1, y: [0, card.drift, 0] }}
+            transition={{
+              opacity: { delay: card.delay, duration: 0.7 },
+              y: { delay: card.delay, duration: 6.5, repeat: Infinity, ease: 'easeInOut' },
+            }}
+            className={`absolute overflow-hidden rounded-[1.4rem] border border-white/15 bg-[#081626]/90 shadow-[0_28px_70px_rgba(0,0,0,0.55)] backdrop-blur ${card.className}`}
+          >
+            <img src={card.image} alt="" className="aspect-square w-full object-cover" />
+            <figcaption className="flex items-center justify-between px-4 py-3">
+              <span className="text-sm font-black text-white">{card.title}</span>
+              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-cyan-300">
+                {card.label}
+              </span>
+            </figcaption>
+          </motion.figure>
+        ))}
+
         <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 0.62, scale: 1 }}
-          transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
-          className="relative w-full h-full"
+          initial={{ opacity: 0, y: 36 }}
+          animate={{ opacity: 1, y: [0, -7, 0] }}
+          transition={{
+            opacity: { delay: 0.88, duration: 0.7 },
+            y: { delay: 0.88, duration: 7.5, repeat: Infinity, ease: 'easeInOut' },
+          }}
+          className="absolute bottom-[18%] right-[3%] w-48 rotate-[3deg] rounded-[1.4rem] border border-cyan-300/25 bg-gradient-to-br from-[#0a2a4a] to-[#06111f] p-5 shadow-[0_28px_70px_rgba(0,0,0,0.55)]"
         >
-
-          {/* ── outermost diffuse atmosphere ─────────────────────── */}
-          <div
-            className="absolute rounded-full"
-            style={{
-              inset: '-16%',
-              background:
-                'radial-gradient(circle, rgba(6,182,212,0.14) 0%, rgba(56,189,248,0.07) 45%, transparent 70%)',
-              filter: 'blur(32px)',
-            }}
-          />
-
-          {/* ── cyan rim atmosphere ──────────────────────────────── */}
-          <div
-            className="absolute rounded-full"
-            style={{
-              inset: '-5%',
-              background:
-                'radial-gradient(circle, transparent 58%, rgba(56,189,248,0.28) 76%, rgba(14,165,233,0.42) 88%, rgba(6,182,212,0.20) 100%)',
-              filter: 'blur(7px)',
-            }}
-          />
-
-          {/* ── Earth globe — slow rotation as before ─────── */}
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 340, repeat: Infinity, ease: 'linear' }}
-            className="absolute inset-0 rounded-full overflow-hidden"
-            style={{
-              backgroundImage: 'url("/images/earth.jpg")',
-              backgroundSize: '260%',
-              backgroundPosition: 'center',
-              filter: 'saturate(0.85) brightness(0.8) contrast(1.0)',
-              /* inset shadow for night-side darkness */
-              boxShadow: 'inset 16px -16px 80px rgba(0,0,0,0.70), inset -6px 6px 30px rgba(255,255,255,0.04)',
-            }}
-          />
-
-          {/* ── upper-right specular highlight (lit by distant star) ─ */}
-          <div
-            className="absolute inset-0 rounded-full"
-            style={{
-              background:
-                'radial-gradient(circle at 68% 28%, rgba(255,255,255,0.12) 0%, transparent 40%)',
-            }}
-          />
-
-          {/* ── left/bottom night-side shadow (terminator line) ─────── */}
-          <div
-            className="absolute inset-0 rounded-full"
-            style={{
-              background:
-                'radial-gradient(circle at 20% 70%, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.35) 35%, transparent 58%)',
-            }}
-          />
-
+          <img src="/logo.png" alt="" className="mb-5 h-10 w-auto" />
+          <p className="text-lg font-black leading-tight text-white">GMDware</p>
+          <p className="mt-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-300">
+            Build. Solve. Scale.
+          </p>
         </motion.div>
-      </div>
+      </motion.div>
 
-      {/* ═══════════════════════════════════════════════════════
-          HERO TEXT
-      ═══════════════════════════════════════════════════════ */}
-      <div className="relative container mx-auto px-6 sm:px-8 lg:px-12" style={{ zIndex: 2 }}>
-        <div className="max-w-2xl xl:max-w-3xl flex flex-col items-start">
-
-
-          {/* Name */}
-          <motion.h1
-            initial={{ opacity: 0, y: 24, filter: 'blur(10px)' }}
-            animate={{ opacity: 1, y: 0,  filter: 'blur(0px)'  }}
-            transition={{ type: 'spring', stiffness: 50, damping: 14, delay: 0.75 }}
-            style={{ textShadow: '0 2px 28px rgba(0,0,0,1), 0 0 60px rgba(0,0,0,0.95)' }}
-            className="text-[clamp(2.4rem,6.5vw,5rem)] font-black leading-none tracking-tight text-white mb-4 whitespace-nowrap"
+      <div className="container relative z-[2] mx-auto px-6 sm:px-8 lg:px-12">
+        <div className="max-w-3xl">
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.12, duration: 0.55 }}
+            className="mb-6 inline-flex items-center gap-3 rounded-full border border-cyan-300/25 bg-cyan-300/[0.07] px-4 py-2 font-mono text-[10px] font-black uppercase tracking-[0.2em] text-cyan-200"
           >
-            {personalInfo.name}
-          </motion.h1>
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            Founder, GMDware
+          </motion.p>
 
-          {/* Role */}
+          <h1 className="font-black uppercase leading-[0.86] tracking-[-0.055em] text-white">
+            <motion.span
+              initial={{ opacity: 0, y: 54 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+              className="block text-[clamp(3.7rem,12vw,9.5rem)]"
+            >
+              {firstName}
+            </motion.span>
+            <motion.span
+              initial={{ opacity: 0, y: 54 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.32, duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+              className="gradient-text block text-[clamp(3.7rem,12vw,9.5rem)]"
+            >
+              {lastName}
+            </motion.span>
+          </h1>
+
           <motion.h2
-            initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, y: 0,  filter: 'blur(0px)' }}
-            transition={{ type: 'spring', stiffness: 50, damping: 14, delay: 0.92 }}
-            className="text-[clamp(0.8rem,1.8vw,1.25rem)] font-extrabold font-mono tracking-[0.22em] uppercase text-cyan-400 mb-6"
-            style={{ textShadow: '0 0 18px rgba(6,182,212,0.6)' }}
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.48, duration: 0.6 }}
+            className="mt-7 font-mono text-[clamp(0.78rem,1.8vw,1.12rem)] font-extrabold uppercase tracking-[0.24em] text-cyan-300"
           >
-            {track === 'it' ? personalInfo.itRole : 'Full Stack Software Engineer'}
+            Full Stack Software Engineer
           </motion.h2>
 
-          {/* Rotating phrase */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0  }}
-            transition={{ delay: 1.05, duration: 0.5 }}
-            className="flex flex-wrap items-center gap-x-2.5 text-[clamp(1rem,2vw,1.2rem)] text-gray-400 mb-5 max-w-xl"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.58, duration: 0.6 }}
+            className="mt-5 flex flex-wrap items-center gap-x-2.5 text-[clamp(1rem,2vw,1.22rem)] text-slate-300"
           >
             <span>Building</span>
-            <span className="relative inline-flex items-center h-[1.4em] min-w-[220px] sm:min-w-[280px] overflow-hidden">
+            <span className="relative inline-flex h-[1.45em] min-w-[230px] items-center overflow-hidden sm:min-w-[300px]">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={phraseIdx}
                   initial={{ y: '100%', opacity: 0 }}
-                  animate={{ y: '0%',   opacity: 1 }}
-                  exit={{    y: '-100%', opacity: 0 }}
-                  transition={{ type: 'spring', stiffness: 130, damping: 16 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  exit={{ y: '-100%', opacity: 0 }}
+                  transition={{ type: 'spring', stiffness: 130, damping: 17 }}
                   className="absolute inset-0 flex items-center font-bold text-white"
                 >
                   {PHRASES[phraseIdx]}
@@ -169,65 +176,80 @@ const HeroSection = () => {
             </span>
           </motion.div>
 
-          {/* Description */}
           <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0  }}
-            transition={{ delay: 1.15, duration: 0.5 }}
-            className="text-gray-400 text-[clamp(0.88rem,1.5vw,1rem)] leading-relaxed mb-10 max-w-md"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.68, duration: 0.6 }}
+            className="mt-5 max-w-xl text-[clamp(0.94rem,1.5vw,1.05rem)] leading-relaxed text-slate-400"
           >
-            Founder of GMDware and a Full Stack Software Engineer building web platforms, SaaS products, and business systems for real users.
+            Founder of GMDware and a Full Stack Software Engineer building web platforms,
+            SaaS products, and business systems for real users.
           </motion.p>
 
-          {/* CTAs */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 75, damping: 14, delay: 1.28 }}
-            className="flex flex-col sm:flex-row gap-4"
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8, duration: 0.6 }}
+            className="mt-10 flex flex-col gap-4 sm:flex-row"
           >
-            <motion.button
-              whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={scrollDown}
-              className="btn-primary inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl text-[11px] font-black font-mono tracking-[0.18em] uppercase text-black group"
+            <MagneticButton
+              onClick={() => scrollTo('projects')}
+              className="btn-primary group inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-4 font-mono text-[11px] font-black uppercase tracking-[0.18em] text-black"
             >
               View Projects
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </motion.button>
-
-            <motion.a
-              whileHover={{ scale: 1.05, y: -2 }}
-              whileTap={{ scale: 0.97 }}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </MagneticButton>
+            <MagneticButton
               href="#contact"
-              className="btn-outline inline-flex items-center justify-center px-8 py-3.5 rounded-xl text-[11px] font-black font-mono tracking-[0.18em] uppercase text-cyan-400 hover:text-white"
+              className="btn-outline inline-flex items-center justify-center rounded-full px-8 py-4 font-mono text-[11px] font-black uppercase tracking-[0.18em] text-cyan-300 hover:text-white"
             >
               Contact Me
-            </motion.a>
+            </MagneticButton>
           </motion.div>
 
-          {/* Scroll cue */}
+          {/* Mobile project strip keeps the proof visible without crowding type */}
           <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.95, duration: 0.65 }}
+            className="mt-12 grid max-w-xl grid-cols-3 gap-3 lg:hidden"
+          >
+            {[
+              { title: 'Benaa', image: '/images/Benaa.png' },
+              { title: 'naja', image: '/images/Naja.png' },
+            ].map((project) => (
+              <figure
+                key={project.title}
+                className="overflow-hidden rounded-2xl border border-white/12 bg-[#081626]/90"
+              >
+                <img src={project.image} alt={project.title} className="aspect-square w-full object-cover" />
+                <figcaption className="px-3 py-2 text-xs font-black text-white">{project.title}</figcaption>
+              </figure>
+            ))}
+            <div className="flex flex-col justify-between rounded-2xl border border-cyan-300/25 bg-gradient-to-br from-[#0a2a4a] to-[#06111f] p-3">
+              <img src="/logo.png" alt="AE" className="h-7 w-auto self-start" />
+              <div>
+                <p className="text-sm font-black text-white">GMDware</p>
+                <p className="font-mono text-[8px] font-bold uppercase tracking-[0.14em] text-cyan-300">
+                  Build. Solve. Scale.
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.button
+            type="button"
+            onClick={() => scrollTo('about')}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1.65 }}
-            className="mt-16 sm:mt-20"
+            transition={{ delay: 1.15 }}
+            className="group mt-14 inline-flex items-center gap-3 font-mono text-[10px] font-black uppercase tracking-[0.22em] text-slate-500 transition-colors hover:text-cyan-300"
           >
-            <motion.button
-              onClick={scrollDown}
-              animate={{ y: [0, 8, 0] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-              className="group inline-flex flex-col items-start gap-2 text-gray-600 hover:text-cyan-400 transition-colors"
-            >
-              <span className="text-[10px] font-black font-mono tracking-[0.22em] uppercase">
-                Scroll to projects
-              </span>
-              <div className="w-5 h-9 rounded-full border-2 border-current flex items-start justify-center pt-1.5">
-                <ChevronDown className="w-2.5 h-2.5 animate-bounce" />
-              </div>
-            </motion.button>
-          </motion.div>
-
+            Scroll to explore
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-current">
+              <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+            </span>
+          </motion.button>
         </div>
       </div>
     </section>

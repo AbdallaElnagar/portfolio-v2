@@ -152,7 +152,6 @@ export const ProjectModal = ({ project, onClose }: ProjectModalProps) => {
             className="relative w-full max-w-5xl bg-black/90 border border-cyan-500/20 rounded-3xl overflow-hidden shadow-[0_0_80px_rgba(6,182,212,0.15)] flex flex-col max-h-[85vh] z-10"
           >
             {/* Horizontal scanline overlay */}
-            <div className="absolute inset-x-0 w-full h-[1px] bg-cyan-500/10 pointer-events-none laser-scan z-10" />
 
             {/* Header dashboard console */}
             <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between bg-black/40 relative z-20">

@@ -106,7 +106,7 @@ export const projects = [
     shortDescription:
       'Modern responsive portfolio with optimized performance and smooth animations',
     longDescription: `Built a modern responsive portfolio using modular React architecture and component-based design. Implemented lazy loading, code splitting, and performance optimization techniques to improve Core Web Vitals. Focused on smooth user experience with Framer Motion animations and responsive design across all devices.`,
-    image: '/images/Portfolio.png',
+    image: '/images/Portfolio-modern.png',
     images: [
       '/images/Portfolio2.png',
     ],

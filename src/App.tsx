@@ -13,7 +13,7 @@ const AdminPage = lazy(() => import('./pages/AdminPage'));
 // Components
 import Layout from './components/layout/Layout';
 import ErrorBoundary from './components/common/ErrorBoundary';
-import BackgroundSpace from './components/common/BackgroundSpace';
+import SoftwareBackdrop from './components/common/SoftwareBackdrop';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { useEffect } from 'react';
 
@@ -46,9 +46,9 @@ function Shell() {
   }, [isIt]);
 
   return (
-      <div className={`min-h-screen relative overflow-x-hidden ${isIt ? 'bg-[#020617]' : 'bg-black'}`}>
-        {/* Calm static backdrop belongs to the software identity only */}
-        {!isIt && <BackgroundSpace />}
+      <div className={`min-h-screen relative overflow-x-hidden ${isIt ? 'bg-[#020617]' : 'bg-[#050b14]'}`}>
+        {/* Editorial product-studio backdrop belongs to the software identity only */}
+        {!isIt && <SoftwareBackdrop />}
         
         <Toaster
           position="bottom-right"

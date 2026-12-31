@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import HeroSection from '../components/sections/HeroSection';
 import ItHome from '../components/it/ItHome';
 import { usePortfolio } from '../context/PortfolioContext';
-import { ScrollSpaceWrapper } from '../components/common/ScrollSpaceWrapper';
+import { ScrollRevealWrapper } from '../components/common/ScrollRevealWrapper';
 import { ProjectModal } from '../components/common/ProjectModal';
 import { Project } from '../components/common/ProjectCard';
 
@@ -63,30 +63,30 @@ const SoftwareHomePage = () => {
       {/* Landing entry starts immediately without distance scrolling */}
       <HeroSection />
 
-      {/* Subsequent sections load via scroll camera wrapper within a Suspense boundary */}
+      {/* Sections assemble into place as they enter the viewport */}
       <Suspense fallback={null}>
-        <ScrollSpaceWrapper>
+        <ScrollRevealWrapper>
           <AboutSection />
-        </ScrollSpaceWrapper>
+        </ScrollRevealWrapper>
 
-        <ScrollSpaceWrapper>
+        <ScrollRevealWrapper>
           <SkillsSection />
-        </ScrollSpaceWrapper>
+        </ScrollRevealWrapper>
 
-        <ScrollSpaceWrapper>
+        <ScrollRevealWrapper>
           <ProjectsSection onSelectProject={setSelectedProject} isModalOpen={selectedProject !== null} />
-        </ScrollSpaceWrapper>
+        </ScrollRevealWrapper>
 
-        <ScrollSpaceWrapper>
+        <ScrollRevealWrapper>
           <ExperienceSection />
-        </ScrollSpaceWrapper>
+        </ScrollRevealWrapper>
 
-        <ScrollSpaceWrapper>
+        <ScrollRevealWrapper>
           <ContactSection />
-        </ScrollSpaceWrapper>
+        </ScrollRevealWrapper>
       </Suspense>
 
-      {/* Fullscreen holographic modal rendered outside scroll transform traps */}
+      {/* Project modal rendered outside section transforms */}
       <ProjectModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}

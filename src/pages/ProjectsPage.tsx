@@ -1,86 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, animate } from 'framer-motion';
-import { usePortfolio } from '../context/PortfolioContext';
+import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import ProjectCard, { Project } from '../components/common/ProjectCard';
 import { ProjectModal } from '../components/common/ProjectModal';
 import { ItProjectsPage } from '../components/it/ItProjects';
+import { usePortfolio } from '../context/PortfolioContext';
 
 const pageVariants = {
-  initial: { opacity: 0, scale: 0.96, filter: 'blur(12px)' },
-  animate: { opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
-  exit: { opacity: 0, scale: 1.04, filter: 'blur(12px)', transition: { duration: 0.35, ease: 'easeInOut' } },
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
+  exit: { opacity: 0, y: -18, transition: { duration: 0.3, ease: 'easeInOut' } },
 };
+
+const categories = ['All', 'Full Stack', 'Frontend', 'Featured'];
 
 const SoftwareProjectsPage = () => {
   const { projects } = usePortfolio();
   const [filter, setFilter] = useState('All');
-  const [isPaused, setIsPaused] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  
-  const containerRef = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const animationControls = useRef<any>(null);
 
-  const categories = ['All', 'Full Stack', 'Frontend', 'Featured'];
-  const filteredProjects = filter === 'All' 
-    ? projects 
-    : filter === 'Featured'
-    ? projects.filter(p => p.featured)
-    : projects.filter(p => p.category === filter);
-
-  // Triple-duplicate items for smooth continuous loop wrapping
-  const marqueeProjects = [...filteredProjects, ...filteredProjects, ...filteredProjects];
-
-  useEffect(() => {
-    let active = true;
-    if (!containerRef.current || filteredProjects.length === 0) return;
-
-    const singleSetWidth = containerRef.current.scrollWidth / 3;
-
-    const startMarquee = () => {
-      const currentX = x.get();
-      const targetX = -singleSetWidth;
-
-      if (currentX <= targetX) {
-        x.set(0);
-      }
-
-      const remainingDistance = Math.abs(targetX - x.get());
-      const baseDuration = 38; // Speed factor
-      const duration = (remainingDistance / singleSetWidth) * baseDuration;
-
-      animationControls.current = animate(x, targetX, {
-        ease: 'linear',
-        duration: duration,
-        onComplete: () => {
-          if (active) {
-            x.set(0);
-            startMarquee();
-          }
-        },
-      });
-    };
-
-    if (!isPaused) {
-      startMarquee();
-    } else {
-      if (animationControls.current) {
-        animationControls.current.stop();
-      }
-    }
-
-    return () => {
-      active = false;
-      if (animationControls.current) {
-        animationControls.current.stop();
-      }
-    };
-  }, [isPaused, filteredProjects, x]);
-
-  // Reset marquee scroll positions on category filter
-  useEffect(() => {
-    x.set(0);
-  }, [filter, x]);
+  const filteredProjects = useMemo(
+    () =>
+      filter === 'All'
+        ? projects
+        : filter === 'Featured'
+          ? projects.filter((p) => p.featured)
+          : projects.filter((p) => p.category === filter),
+    [filter, projects],
+  );
 
   return (
     <motion.div
@@ -88,39 +34,50 @@ const SoftwareProjectsPage = () => {
       initial="initial"
       animate="animate"
       exit="exit"
-      className="pt-24 pb-20 min-h-screen bg-transparent relative z-10 flex flex-col justify-center"
+      className="relative z-10 min-h-screen bg-transparent pb-24 pt-32"
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 bg-transparent">
-        {/* Header */}
+      <div
+        aria-hidden="true"
+        className="software-outline-text pointer-events-none absolute -left-2 top-20 select-none text-[clamp(5rem,15vw,13rem)] font-black uppercase leading-none tracking-tighter"
+      >
+        Work
+      </div>
+
+      <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12 bg-transparent"
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-12 max-w-3xl"
         >
-          <h1 className="text-4xl md:text-5xl font-black mb-4">
+          <p className="mb-4 font-mono text-[10px] font-black uppercase tracking-[0.24em] text-cyan-300">
+            Software archive
+          </p>
+          <h1 className="text-[clamp(2.9rem,8vw,6.5rem)] font-black uppercase leading-[0.92] tracking-[-0.045em] text-white">
             All <span className="gradient-text">Projects</span>
           </h1>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto font-medium">
+          <p className="mt-5 max-w-2xl text-lg font-medium leading-relaxed text-slate-400">
             Explore my full-stack applications, SaaS products, and software projects.
           </p>
         </motion.div>
 
-        {/* Filter Buttons */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 22 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex flex-wrap justify-center gap-3 mb-16 bg-black/40 border border-white/5 p-2 rounded-2xl max-w-md mx-auto backdrop-blur-md"
+          transition={{ duration: 0.6, delay: 0.12 }}
+          className="mb-12 flex flex-wrap gap-2 rounded-2xl border border-white/10 bg-[#071423]/80 p-2 backdrop-blur sm:w-fit"
+          aria-label="Filter projects"
         >
           {categories.map((category) => (
             <button
               key={category}
+              type="button"
               onClick={() => setFilter(category)}
-              className={`px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all duration-300 font-mono ${
+              aria-pressed={filter === category}
+              className={`rounded-xl px-5 py-2.5 font-mono text-[11px] font-black uppercase tracking-[0.16em] transition ${
                 filter === category
-                  ? 'bg-[#06b6d4]/10 border border-[#06b6d4]/40 text-[#06b6d4] shadow-[0_0_15px_rgba(6,182,212,0.15)]'
-                  : 'bg-transparent text-gray-500 hover:text-white border border-transparent'
+                  ? 'bg-cyan-400 text-black shadow-[0_10px_28px_rgba(34,211,238,0.28)]'
+                  : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
               }`}
             >
               {category}
@@ -128,44 +85,25 @@ const SoftwareProjectsPage = () => {
           ))}
         </motion.div>
 
-        {/* Autonomous Infinite Horizontal Marquee Carousel */}
-        <div 
-          className="w-full overflow-hidden cursor-pointer py-6 relative bg-transparent"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          {/* Cosmic edge fading gradients */}
-          <div className="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-black to-transparent z-20 pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-black to-transparent z-20 pointer-events-none" />
-
-          <motion.div
-            ref={containerRef}
-            style={{ x }}
-            className="flex gap-16 md:gap-24 w-max bg-transparent"
-          >
-            {marqueeProjects.map((project, idx) => (
+        {filteredProjects.length === 0 ? (
+          <p className="py-16 text-center font-mono text-sm uppercase tracking-widest text-slate-400">
+            No projects in this track yet
+          </p>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {filteredProjects.map((project, idx) => (
               <ProjectCard
-                key={`${project.id}-${idx}`}
-                project={project as any}
+                key={project.id}
+                project={project as Project}
                 index={idx}
-                onClick={() => {
-                  setIsPaused(true);
-                  setSelectedProject(project as any);
-                }}
+                onClick={() => setSelectedProject(project as Project)}
               />
             ))}
-          </motion.div>
-        </div>
+          </div>
+        )}
       </div>
 
-      {/* Holographic Spaceship Telemetry Modal */}
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => {
-          setSelectedProject(null);
-          setIsPaused(false);
-        }}
-      />
+      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
     </motion.div>
   );
 };

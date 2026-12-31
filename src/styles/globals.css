@@ -8,13 +8,13 @@
   --input: 217.2 32.6% 17.5%;
   --ring: 188 91% 43%; /* Cyber Cyan */
 
-  --background: 0 0% 0%; /* Absolute Pitch Black Space Void */
-  --foreground: 204 93.8% 94.1%; /* Starlight White */
+  --background: 212 68% 5%; /* Deep software navy */
+  --foreground: 204 93.8% 94.1%; /* Off-white */
 
   --primary: 188 91% 43%; /* Cyber Cyan */
   --primary-foreground: 0 0% 0%;
 
-  --secondary: 0 0% 0%; /* Deep Void */
+  --secondary: 212 68% 8%; /* Deep navy */
   --secondary-foreground: 204 93.8% 94.1%;
 }
 
@@ -29,23 +29,23 @@
     font-feature-settings:
       'rlig' 1,
       'calt' 1;
-    background-color: #000000; /* Absolute pitch-black void so Canvas stars shine */
+    background-color: #050b14;
   }
 
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 100px; /* Account for floating header */
-    background-color: #000000;
+    background-color: #050b14;
     overflow-x: hidden;
   }
 
-  /* Scrollbar - Spaceship Dashboard Input Indicator */
+  /* Scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #000000; /* Absolute black track void */
+    background: #050b14;
   }
 
   ::-webkit-scrollbar-thumb {
@@ -76,7 +76,7 @@
 /* ================= COMPONENTS ================= */
 @layer components {
   .glass-card {
-    background: rgba(0, 0, 0, 0.2); /* Reduced opacity to render drifting background stars clearly */
+    background: rgba(7, 20, 35, 0.88);
     backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 
@@ -106,100 +106,27 @@
   }
 }
 
-/* ================= ANIMATIONS ================= */
-@keyframes twinkle {
-  0%, 100% {
-    opacity: 0.2;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.2);
-  }
+/* ================= SOFTWARE IDENTITY ================= */
+/* Fine architectural grid used by the software backdrop and comparison. */
+.software-grid {
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.055) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(180deg, black 0%, rgba(0,0,0,0.72) 58%, transparent 100%);
 }
 
-.warp-lines {
-  background-image: 
-    radial-gradient(1.5px 80px at 15% 25%, #ffffff, transparent),
-    radial-gradient(2px 100px at 35% 65%, #06b6d4, transparent),
-    radial-gradient(2.5px 140px at 55% 15%, #93c5fd, transparent),
-    radial-gradient(1.5px 70px at 75% 45%, #ffffff, transparent),
-    radial-gradient(3px 180px at 10% 85%, #bfdbfe, transparent),
-    radial-gradient(2px 110px at 85% 75%, #06b6d4, transparent),
-    radial-gradient(1.5px 95px at 25% 90%, #ffffff, transparent),
-    radial-gradient(2.5px 150px at 90% 15%, #06b6d4, transparent);
-  background-size: 100% 100%;
-  animation: warpStreaks 0.45s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
-  transform: scale(1.5);
-  filter: blur(0.5px);
-}
-
-@keyframes warpStreaks {
-  0% {
-    transform: scale(1);
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    transform: scale(2.8);
-    opacity: 0;
-  }
+/* Giant ghost typography for the software sections. */
+.software-outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(125, 211, 252, 0.13);
 }
 
 @keyframes flow {
-  from {
-    stroke-dashoffset: 20;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+  from { stroke-dashoffset: 20; }
+  to { stroke-dashoffset: 0; }
 }
-
-.animate-flow {
-  animation: flow 1.2s linear infinite;
-}
-
-@keyframes meteor {
-  0% {
-    transform: translate(-10%, -10%) rotate(45deg) scale(0.6);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.85;
-  }
-  85% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate(110%, 110%) rotate(45deg) scale(1.2);
-    opacity: 0;
-  }
-}
-
-.meteor-trail {
-  animation: meteor 12s linear infinite;
-}
-
-@keyframes scanning {
-  0% {
-    top: 0%;
-    opacity: 0.8;
-  }
-  50% {
-    top: 100%;
-    opacity: 0.8;
-  }
-  100% {
-    top: 0%;
-    opacity: 0.8;
-  }
-}
-
-.laser-scan {
-  animation: scanning 7s ease-in-out infinite;
-}
+.animate-flow { animation: flow 1.2s linear infinite; }
 
 .text-glow-cyan {
   color: #22d3ee; /* cyan-400 */
@@ -208,7 +135,7 @@
 
 
 /* ================= IT IDENTITY (cinematic navy / cyan) ================= */
-/* Scoped to .it-theme / html.it-mode so the software space theme is untouched. */
+/* Scoped to .it-theme / html.it-mode so the software identity is untouched. */
 
 /* Giant ghost typography: transparent fill, faint cyan stroke */
 .it-outline-text {
