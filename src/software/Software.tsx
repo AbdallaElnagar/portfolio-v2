@@ -524,16 +524,15 @@ function Hero({ started = true }: { started?: boolean }) {
             animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.85, delay: 0.45, ease: EASE }}
           >
-            Full Stack Software Engineer building{' '}
-            <span className="sw-serif">products people actually use</span> — SaaS, platforms
-            &amp; business systems.
+            Full Stack Software Engineer —{' '}
+            <span className="sw-serif">products people use.</span>
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={{ duration: 0.85, delay: 0.58, ease: EASE }}
           >
-            <p className="sw-hero-desc">{profile.tagline}. From first sketch to deployed product, with real users on the other side.</p>
+            <p className="sw-hero-desc">Founder, GMDware.</p>
             <div className="sw-hero-actions">
               <MagneticLink
                 href="/#projects"

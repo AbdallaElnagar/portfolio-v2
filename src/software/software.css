@@ -133,9 +133,16 @@
   -webkit-text-stroke: 2px var(--ink);
 }
 .sw-hero-photo {
-  height: 0.84em; width: 2.15em; object-fit: cover; object-position: center 20%; align-self: center;
+  height: 1.02em; width: 2.7em; object-fit: cover; object-position: center 20%; align-self: center;
   border-radius: 999px; flex: none;
+  animation: sw-hero-photo-float 5s ease-in-out infinite;
+  will-change: transform;
 }
+@keyframes sw-hero-photo-float {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  50% { transform: translateY(-0.045em) scale(1.035) rotate(-1deg); }
+}
+@media (prefers-reduced-motion: reduce) { .sw-hero-photo { animation: none; } }
 .sw-hero-sub {
   display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 2rem 4rem; margin-top: 2.6rem; align-items: start; text-align: left;
@@ -192,7 +199,7 @@
 }
 @media (max-width: 560px) {
   .sw-hero h1 { font-size: clamp(2.7rem, 13.2vw, 4.2rem); }
-  .sw-hero-photo { width: 1.7em; }
+  .sw-hero-photo { width: 2.15em; }
   .sw-hero-strip { grid-template-columns: 1fr; }
   .sw-hero-card { aspect-ratio: 16 / 10; }
 }
