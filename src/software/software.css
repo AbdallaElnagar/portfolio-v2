@@ -659,24 +659,24 @@ html.sw-mode, html.sw-mode body { background-color: #f3f0e9; }
 }
 
 /* Selected Projects showcase — curved 3D carousel (video reference) */
-.sw-showcase{position:relative;overflow:hidden;padding:3.5rem 0 4rem;background:#c6f135;color:#10131c}
-.sw-showcase::before{content:'';position:absolute;inset:-40%;background:radial-gradient(circle at 25% 30%,rgba(255,255,255,.55),transparent 42%),radial-gradient(circle at 80% 75%,rgba(120,200,0,.5),transparent 45%);animation:sw-lime-drift 14s ease-in-out infinite alternate;pointer-events:none}
+.sw-showcase{position:relative;overflow:hidden;padding:3.5rem 0 4rem;background:#0d0f14;color:var(--cream)}
+.sw-showcase::before{content:'';position:absolute;inset:-40%;background:radial-gradient(circle at 25% 30%,rgba(29,79,224,.28),transparent 42%),radial-gradient(circle at 80% 75%,rgba(126,162,255,.16),transparent 45%);animation:sw-lime-drift 14s ease-in-out infinite alternate;pointer-events:none}
 @keyframes sw-lime-drift{from{transform:translate(-2%,-1%) scale(1)}to{transform:translate(2%,2%) scale(1.08)}}
 .sw-showcase>*{position:relative;z-index:1}
 .sw-showcase-head{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem}
 .sw-showcase-head h2{position:relative;font-size:clamp(3.2rem,7vw,6rem);line-height:.95;letter-spacing:-.03em;margin:0;padding-top:2.2rem}
-.sw-showcase-script{position:absolute;top:0;left:.1em;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:500;font-size:.52em;letter-spacing:0;color:#10131c;transform:rotate(-4deg)}
-.sw-showcase-dot{color:#fff}
+.sw-showcase-script{position:absolute;top:0;left:.1em;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:500;font-size:.52em;letter-spacing:0;color:var(--blue-soft);transform:rotate(-4deg)}
+.sw-showcase-dot{color:var(--blue)}
 .sw-showcase-github{display:inline-flex;gap:.4rem;align-items:center;font-weight:700;padding-bottom:1rem;white-space:nowrap}
 .sw-showcase-stage{position:relative;height:min(620px,78vh);min-height:520px;perspective:1400px;cursor:grab;touch-action:pan-y;user-select:none}
 .sw-showcase-stage:active{cursor:grabbing}
-.sw-showcase-card{position:absolute;top:50%;left:50%;width:min(560px,74vw);background:#10131c;color:#f5f2ea;border:1px solid rgba(245,242,234,.22);border-radius:22px;padding:1.4rem 1.4rem 1.7rem;box-shadow:0 40px 90px rgba(18,20,26,.28);transition:transform .85s cubic-bezier(.22,1.25,.32,1),opacity .55s ease,filter .55s ease,box-shadow .55s ease;will-change:transform;transform-style:preserve-3d;cursor:pointer}
+.sw-showcase-card{position:absolute;top:50%;left:50%;width:min(560px,74vw);background:#171b26;color:#f5f2ea;border:1px solid rgba(245,242,234,.22);border-radius:22px;padding:1.4rem 1.4rem 1.7rem;box-shadow:0 40px 90px rgba(18,20,26,.28);transition:transform .85s cubic-bezier(.22,1.25,.32,1),opacity .55s ease,filter .55s ease,box-shadow .55s ease;will-change:transform;transform-style:preserve-3d;cursor:pointer}
 .sw-showcase-card:not(.is-active){border-radius:38% 6% 6% 38%/12% 4% 4% 12%}
-.sw-showcase-card-top{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;font-weight:800;letter-spacing:.18em;color:#c6f135;margin-bottom:1rem}
+.sw-showcase-card-top{display:flex;justify-content:space-between;align-items:center;font-size:.72rem;font-weight:800;letter-spacing:.18em;color:var(--blue-soft);margin-bottom:1rem}
 .sw-showcase-open{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#f5f2ea;color:#10131c;transition:background .25s ease}
 .sw-showcase-card.is-active{box-shadow:0 50px 110px rgba(16,19,28,.38)}
 .sw-showcase-card:not(.is-active):hover{filter:saturate(1) brightness(.95)!important}
-.sw-showcase-card.is-active:hover .sw-showcase-open{background:#c6f135;color:#10131c}
+.sw-showcase-card.is-active:hover .sw-showcase-open{background:var(--blue);color:#fff}
 .sw-showcase-media{aspect-ratio:16/9.4;overflow:hidden;border-radius:12px;background:#1a1f2e}
 .sw-showcase-media img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .sw-showcase-card h3{font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.12;margin:1.2rem 0 .55rem;letter-spacing:-.02em}
