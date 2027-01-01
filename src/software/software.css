@@ -888,7 +888,7 @@ html.sw-mode, html.sw-mode body { background-color: #f3f0e9; }
 .sw-about2-photo-frame{position:absolute;inset:1rem -1rem -1rem 1rem;border-radius:1.9rem;background:var(--blue);opacity:.28}
 .sw-about2-photo-media{position:relative;display:block;overflow:hidden;border-radius:1.9rem;aspect-ratio:4/5;max-height:440px;width:100%;border:1px solid rgba(247,244,236,.2);background:#171b26;box-shadow:0 30px 70px rgba(0,0,0,.45);animation:sw-hero-portrait-float 5.5s ease-in-out infinite;will-change:transform}
 .sw-about2-parallax,.sw-about2-parallax>div{height:100%}
-.sw-about2-photo-media img{width:100%;height:114%;margin-top:-7%;object-fit:cover;object-position:62% 30%}
+.sw-about2-photo-media img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .sw-about2-photo-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(13,15,20,.9),transparent 46%)}
 .sw-about2-photo figcaption{position:absolute;left:1.15rem;right:1.15rem;bottom:1.05rem;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;color:#fff}
 .sw-about2-photo figcaption small{display:block;font-size:.62rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--blue-soft)}
