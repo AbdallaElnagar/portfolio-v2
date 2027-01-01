@@ -483,7 +483,12 @@ function Hero({ started = true }: { started?: boolean }) {
 
   return (
     <section id="home" className="sw-hero" ref={ref}>
-      <div className="sw-wrap sw-hero-grid">
+      <div className="sw-hero-shell">
+        <div className="sw-hero-panel">
+          <span className="sw-hero-glow" aria-hidden="true" />
+          <span className="sw-hero-grid-lines" aria-hidden="true" />
+          <span className="sw-hero-ghost" aria-hidden="true">AE</span>
+      <div className="sw-hero-grid">
         <div className="sw-hero-copy">
           <motion.h1
             className="sw-display"
@@ -559,6 +564,8 @@ function Hero({ started = true }: { started?: boolean }) {
             </figcaption>
           </span>
         </motion.figure>
+      </div>
+        </div>
       </div>
 
       <motion.div className="sw-marquee" aria-hidden="true" style={reduce ? undefined : { skewX: marqueeSkew }}>
