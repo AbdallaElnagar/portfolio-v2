@@ -150,40 +150,14 @@ function scrollToSection(section: string) {
    cuts across, then the curtain splits into the hero. Fast + skippable. */
 
 function EagleMark({ className = '' }: { className?: string }) {
-  const feathers = [0,1,2,3,4,5,6];
   return (
-    <svg className={`sw-eagle-svg ${className}`} viewBox="0 0 240 150" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="eagleWing" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#5b3a22"/><stop offset=".55" stopColor="#2e1d12"/><stop offset="1" stopColor="#120b06"/>
-        </linearGradient>
-        <linearGradient id="eagleBody" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#6b4426"/><stop offset="1" stopColor="#24150b"/>
-        </linearGradient>
-        <linearGradient id="eagleHead" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff"/><stop offset="1" stopColor="#cfc8b8"/>
-        </linearGradient>
-      </defs>
-      <g className="wing wing-l">
-        <path d="M116 72C88 34 48 12 6 16c18 7 30 17 39 31-11-3-22-2-32 2 24 16 58 22 96 15l7-8Z" fill="url(#eagleWing)"/>
-        {feathers.map(i=><path key={'l'+i} d={`M${104-i*10} ${66-i*3}c-18-16-38-25-62-27`} stroke="#8a613c" strokeWidth="2.2" strokeLinecap="round" opacity={.75-i*.07}/>)}
-        {feathers.map(i=><path key={'lf'+i} d={`M${34+i*11} ${48+i*3}l-14 10 20 2`} fill="#1d1108" opacity=".85"/>)}
-      </g>
-      <g className="wing wing-r">
-        <path d="M124 72c28-38 68-60 110-56-18 7-30 17-39 31 11-3 22-2 32 2-24 16-58 22-96 15l-7-8Z" fill="url(#eagleWing)" opacity=".96"/>
-        {feathers.map(i=><path key={'r'+i} d={`M${136+i*10} ${66-i*3}c18-16 38-25 62-27`} stroke="#8a613c" strokeWidth="2.2" strokeLinecap="round" opacity={.75-i*.07}/>)}
-        {feathers.map(i=><path key={'rf'+i} d={`M${206-i*11} ${48+i*3}l14 10-20 2`} fill="#1d1108" opacity=".85"/>)}
-      </g>
-      <path d="M120 48c13 0 22 12 21 30-1 22-9 42-21 58-12-16-20-36-21-58-1-18 8-30 21-30Z" fill="url(#eagleBody)"/>
-      {[0,1,2,3,4].map(i=><path key={'b'+i} d={`M${104+i*2} ${78+i*10}c10 7 22 7 32 0`} stroke="#9a6b3f" strokeWidth="2.4" fill="none" opacity=".65"/>)}
-      <path d="M102 126l18 18 18-18-18 7-18-7Z" fill="#e9e2d2"/>
-      <path d="M120 24c14-8 30-3 36 9l-14 3c2 10-3 20-13 25-12 6-27 1-33-11C90 37 102 22 120 24Z" fill="url(#eagleHead)"/>
-      <path d="M148 31l24 7-20 11c-5-5-7-11-4-18Z" fill="#e8a33d"/>
-      <path d="M166 44l-14 8 3-9 11 1Z" fill="#8a5410"/>
-      <circle cx="136" cy="38" r="4.2" fill="#17110b"/><circle cx="137.5" cy="36.5" r="1.3" fill="#fff"/>
-      <path d="M126 31c7-4 15-4 22 0" stroke="#8d8472" strokeWidth="2.5" strokeLinecap="round"/>
-      <path d="M108 122c-3 8-9 13-17 15l12 3-8 6 18-3c3-7 2-14-5-21Z" fill="#e8a33d"/>
-      <path d="M132 122c3 8 9 13 17 15l-12 3 8 6-18-3c-3-7-2-14 5-21Z" fill="#e8a33d"/>
+    <svg className={`sw-eagle-svg ${className}`} viewBox="0 0 120 72" fill="none" aria-hidden="true">
+      <path className="wing wing-l" d="M58 34C42 14 22 6 4 10c10 4 16 10 20 18-6-1-12 0-18 3 14 8 32 10 50 6l2-3Z" fill="currentColor" />
+      <path className="wing wing-r" d="M62 34c16-20 36-28 54-24-10 4-16 10-20 18 6-1 12 0 18 3-14 8-32 10-50 6l-2-3Z" fill="currentColor" opacity="0.82" />
+      <path d="M60 24c5 0 9 4 9 10 0 10-4 20-9 28-5-8-9-18-9-28 0-6 4-10 9-10Z" fill="currentColor" />
+      <path d="M60 18l10 5-8 3-2 6-3-7-8-2 7-5h4Z" fill="#f3f0e9" />
+      <path d="M68 21l9 2-8 5-1-7Z" fill="#e8a33d" />
+      <path d="M52 58l8 10 8-10-8 3-8-3Z" fill="currentColor" opacity="0.75" />
     </svg>
   );
 }
@@ -270,11 +244,14 @@ function ScrollEagle() {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const smooth = useSpring(scrollYProgress, { stiffness: 55, damping: 22, mass: 0.6 });
-  const x = useTransform(smooth, [0, 0.5, 1], ['calc(100vw - 58px)', 'calc(100vw - 66px)', 'calc(100vw - 58px)']);
-  const y = useTransform(smooth, [0, 1], ['14vh', '82vh']);
-  const rotate = useTransform(smooth, [0, 0.5, 1], [8, -6, 8]);
-  const scaleX = useTransform(smooth, [0, 1], [-1, -1]);
-  const opacity = useTransform(smooth, [0, 0.03, 0.94, 1], [0, 0.55, 0.55, 0.25]);
+  const x = useTransform(smooth, [0, 0.16, 0.34, 0.52, 0.7, 0.86, 1],
+    ['72vw', '8vw', '78vw', '10vw', '74vw', '12vw', '68vw']);
+  const y = useTransform(smooth, [0, 1], ['12vh', '78vh']);
+  const rotate = useTransform(smooth, [0, 0.16, 0.34, 0.52, 0.7, 0.86, 1],
+    [10, -14, 12, -14, 12, -12, 8]);
+  const scaleX = useTransform(smooth, [0, 0.15, 0.17, 0.33, 0.35, 0.51, 0.53, 0.69, 0.71, 0.85, 0.87, 1],
+    [-1, -1, 1, 1, -1, -1, 1, 1, -1, -1, 1, 1]);
+  const opacity = useTransform(smooth, [0, 0.03, 0.94, 1], [0, 0.92, 0.92, 0.35]);
   const { scrollY } = useScroll();
   const velocity = useVelocity(scrollY);
   const flap = useTransform(velocity, [-2200, 0, 2200], [0.32, 1.15, 0.32]);
@@ -521,48 +498,61 @@ function Hero({ started = true }: { started?: boolean }) {
 
   return (
     <section id="home" className="sw-hero" ref={ref}>
-      <div className="sw-hero-bg" aria-hidden="true">
-        <span className="blob b1" /><span className="blob b2" /><span className="blob b3" />
-        <span className="sw-hero-ae">AE</span>
-        <span className="sw-hero-grid" />
-      </div>
-      <div className="sw-wrap sw-hero-layout">
-        <div className="sw-hero-copy">
-          <motion.p className="sw-hero-kicker" initial={{opacity:0,y:18}} animate={started?{opacity:1,y:0}:{}} transition={{duration:.7,ease:EASE}}>
-            Founder, GMDware <i /> Full Stack Software Engineer
+      <div className="sw-wrap">
+        <motion.h1
+          className="sw-display"
+          aria-label={profile.name}
+          style={reduce ? undefined : { y: titleY, scale: titleScale, opacity: fadeOut, transformOrigin: 'left center' }}
+        >
+          <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.06em', marginBottom: '-0.06em' }}>
+            <motion.span className="row" variants={line} initial="hidden" animate={started ? "show" : "hidden"} custom={0}>
+              Abdalla
+              <img className="sw-hero-photo" src="/images/abdalla.jpg" alt="" />
+            </motion.span>
+          </span>
+          <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.08em' }}>
+            <motion.span className="row outline" variants={line} initial="hidden" animate={started ? "show" : "hidden"} custom={1}>
+              Elnagar
+            </motion.span>
+          </span>
+        </motion.h1>
+
+        <motion.div className="sw-hero-sub" style={reduce ? undefined : { y: subY, opacity: fadeOut }}>
+          <motion.p
+            className="sw-hero-role"
+            initial={{ opacity: 0, y: 24 }}
+            animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+            transition={{ duration: 0.85, delay: 0.45, ease: EASE }}
+          >
+            Full Stack Software Engineer building{' '}
+            <span className="sw-serif">products people actually use</span> — SaaS, platforms
+            &amp; business systems.
           </motion.p>
-          <motion.h1 className="sw-display" aria-label={profile.name}
-            style={reduce ? undefined : { y: titleY, scale: titleScale, opacity: fadeOut, transformOrigin: 'left center' }}>
-            <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.06em', marginBottom: '-0.06em' }}>
-              <motion.span className="row" variants={line} initial="hidden" animate={started ? "show" : "hidden"} custom={0}>Abdalla</motion.span>
-            </span>
-            <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.08em' }}>
-              <motion.span className="row outline" variants={line} initial="hidden" animate={started ? "show" : "hidden"} custom={1}>Elnagar</motion.span>
-            </span>
-          </motion.h1>
-          <motion.div style={reduce ? undefined : { y: subY, opacity: fadeOut }}>
-            <motion.p className="sw-hero-role" initial={{ opacity: 0, y: 24 }} animate={started ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.85, delay: 0.45, ease: EASE }}>
-              Building <span className="sw-serif">products people actually use</span> — SaaS, platforms &amp; business systems.
-            </motion.p>
-            <motion.div initial={{ opacity: 0, y: 24 }} animate={started ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.85, delay: 0.58, ease: EASE }}>
-              <p className="sw-hero-desc">{profile.tagline}. From first sketch to deployed product, with real users on the other side.</p>
-              <div className="sw-hero-actions">
-                <MagneticLink href="/#projects" className="sw-btn sw-btn-solid" onClick={(e) => { e.preventDefault(); scrollToSection('projects'); }}>
-                  View Projects <ArrowUpRight size={17} className="arr" />
-                </MagneticLink>
-                <MagneticLink href="/#contact" className="sw-btn sw-btn-ghost" onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}>
-                  Start a Conversation
-                </MagneticLink>
-              </div>
-            </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+            transition={{ duration: 0.85, delay: 0.58, ease: EASE }}
+          >
+            <p className="sw-hero-desc">{profile.tagline}. From first sketch to deployed product, with real users on the other side.</p>
+            <div className="sw-hero-actions">
+              <MagneticLink
+                href="/#projects"
+                className="sw-btn sw-btn-solid"
+                onClick={(e) => { e.preventDefault(); scrollToSection('projects'); }}
+              >
+                View Projects <ArrowUpRight size={17} className="arr" />
+              </MagneticLink>
+              <MagneticLink
+                href="/#contact"
+                className="sw-btn sw-btn-ghost"
+                onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}
+              >
+                Start a Conversation
+              </MagneticLink>
+            </div>
           </motion.div>
-        </div>
-        <motion.figure className="sw-hero-portrait" initial={{opacity:0,y:50,rotate:3}} animate={started?{opacity:1,y:0,rotate:0}:{}} transition={{duration:1,delay:.35,ease:EASE}}
-          style={reduce?undefined:{y:subY,opacity:fadeOut}}>
-          <span className="sw-hero-ring" aria-hidden="true" />
-          <img src="/images/abdalla.jpg" alt="Abdalla Elnagar" />
-          <figcaption><img src="/logo.png" alt="" /><span>Build. Solve. Scale.</span></figcaption>
-        </motion.figure>
+        </motion.div>
+
       </div>
 
       <motion.div className="sw-marquee" aria-hidden="true" style={reduce ? undefined : { skewX: marqueeSkew }}>
