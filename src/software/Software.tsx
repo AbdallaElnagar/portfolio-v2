@@ -669,133 +669,163 @@ function About() {
 
 function Skills() {
   const { skills } = usePortfolio();
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const reduce = useReducedMotion();
+  const arenaRef = useRef<HTMLDivElement>(null);
+  const [filter, setFilter] = useState('All');
+  const [seed, setSeed] = useState(1);
+  const [tidy, setTidy] = useState(false);
+  const [flipped, setFlipped] = useState<string | null>(null);
+  const [cols, setCols] = useState(6);
   const notes: Record<string, string> = {
-    Frontend: 'Interfaces people understand at a glance — fast, responsive, alive.',
-    Backend: 'APIs and business logic that stay clean as the product grows.',
-    DevOps: 'Shipping, servers and automation — from commit to production.',
-    Databases: 'Data modeled for real operations, not just demos.',
+    Frontend: 'Interfaces people understand at a glance.',
+    Backend: 'APIs and logic that stay clean as products grow.',
+    DevOps: 'From commit to production, automated.',
+    Databases: 'Data modeled for real operations.',
   };
+  const suits: Record<string, string> = { Frontend: '◆', Backend: '●', DevOps: '▲', Databases: '■' };
   useEffect(() => {
-    if (paused || reduce || skills.length < 2) return;
-    const t = setInterval(() => setActive((a) => (a + 1) % skills.length), 3600);
-    return () => clearInterval(t);
-  }, [paused, reduce, skills.length]);
-  const group = skills[Math.min(active, skills.length - 1)];
+    const onResize = () => setCols(window.innerWidth < 700 ? 3 : window.innerWidth < 1024 ? 5 : 6);
+    onResize();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  const deck = useMemo(() => {
+    const cards = skills.flatMap((g) => g.skills.map((skill) => ({ skill, category: g.category })));
+    const visible = filter === 'All' ? cards : cards.filter((c) => c.category === filter);
+    // deterministic shuffle so every "Shuffle" deals a fresh table
+    const rand = (n: number) => {
+      const x = Math.sin(seed * 999 + n * 131) * 10000;
+      return x - Math.floor(x);
+    };
+    return visible
+      .map((c, i) => ({ ...c, key: `${c.category}-${c.skill}`, r: rand(i + 1), jx: rand(i + 31), jy: rand(i + 57) }))
+      .sort((a, b) => a.r - b.r);
+  }, [skills, filter, seed]);
+  const rows = Math.max(1, Math.ceil(deck.length / cols));
   const all = skills.flatMap((g) => g.skills);
-  if (!group) return null;
+  if (!skills.length) return null;
   return (
-    <section id="skills" className="sw-skills3">
-      <div className="sw-skills3-in">
+    <section id="skills" className="sw-skills4">
+      <div className="sw-skills4-in">
         <Live y={44} amount={0.4}>
-          <div className="sw-skills3-top">
+          <div className="sw-skills4-top">
             <span className="sw-eyebrow">Technical Skills</span>
-            <span className="sw-skills3-hint">Hover or tap a layer — the stack updates live</span>
+            <span className="sw-skills4-hint">Drag the cards · double-tap to flip · shuffle the deck</span>
           </div>
         </Live>
         <Live y={64} scale={0.97} amount={0.35}>
-          <h2 className="sw-display sw-skills3-title">
-            My <span className="sw-serif">stack</span>, layer
-            <br />
-            by layer<span className="sw-skills3-dot">.</span>
+          <h2 className="sw-display sw-skills4-title">
+            Pick a card<span className="sw-skills4-dot">,</span> <span className="sw-serif">any card</span>
+            <span className="sw-skills4-dot">.</span>
           </h2>
         </Live>
-        <div
-          className="sw-skills3-stage"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
-        >
-          <div className="sw-skills3-tabs" role="tablist" aria-label="Skill categories">
-            {skills.map((g, i) => (
-              <button
-                key={g.category}
-                type="button"
-                role="tab"
-                aria-selected={i === active}
-                className={`sw-skills3-tab${i === active ? ' is-active' : ''}`}
-                onMouseEnter={() => setActive(i)}
-                onClick={() => setActive(i)}
-              >
-                <span className="sw-skills3-tab-idx">0{i + 1}</span>
-                <span className="sw-skills3-tab-name">{g.category}</span>
-                <span className="sw-skills3-tab-count">{g.skills.length} tools</span>
-                <span className="sw-skills3-tab-arrow" aria-hidden="true">→</span>
-                {i === active && !paused && !reduce && (
-                  <motion.span
-                    key={`bar-${active}`}
-                    className="sw-skills3-tab-progress"
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 3.6, ease: 'linear' }}
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            ))}
-          </div>
-          <Live y={56} x={44} scale={0.96} amount={0.3}>
-            <div className="sw-skills3-term">
-              <div className="sw-skills3-term-bar">
-                <span className="sw-skills3-dots" aria-hidden="true"><i /><i /><i /></span>
-                <span>abdalla@portfolio: ~/stack</span>
-                <span className="sw-skills3-term-live"><i aria-hidden="true" /> live</span>
-              </div>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={group.category}
-                  className="sw-skills3-term-body"
-                  initial={reduce ? false : { opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduce ? undefined : { opacity: 0, y: -10 }}
-                  transition={{ duration: 0.35, ease: EASE }}
-                >
-                  <p className="sw-skills3-cmd">
-                    <span className="sw-skills3-prompt">$</span> abdalla --stack{' '}
-                    <b>{group.category.toLowerCase()}</b>
-                  </p>
-                  <p className="sw-skills3-comment">
-                    {'// '}{notes[group.category] ?? 'Tools I use to build and ship real products.'}
-                  </p>
-                  <p className="sw-skills3-code">
-                    <span className="sw-skills3-kw">const</span>{' '}
-                    <span className="sw-skills3-var">{group.category.toLowerCase()}</span>{' '}
-                    <span className="sw-skills3-punc">= [</span>
-                  </p>
-                  <ul className="sw-skills3-list">
-                    {group.skills.map((skill, i) => (
-                      <motion.li
-                        key={skill}
-                        initial={reduce ? false : { opacity: 0, x: -16 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.35, delay: 0.05 + i * 0.055, ease: EASE }}
-                      >
-                        <span className="sw-skills3-ln">{String(i + 1).padStart(2, '0')}</span>
-                        <span className="sw-skills3-str">&apos;{skill}&apos;</span>
-                        <span className="sw-skills3-punc">,</span>
-                      </motion.li>
-                    ))}
-                  </ul>
-                  <p className="sw-skills3-code">
-                    <span className="sw-skills3-punc">];</span>{' '}
-                    <span className="sw-skills3-comment">
-                      {'// '}{group.skills.length} tools, production-proven
-                    </span>
-                    <span className="sw-skills3-cursor" aria-hidden="true" />
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </Live>
+        <div className="sw-skills4-controls" role="tablist" aria-label="Skill categories">
+          {['All', ...skills.map((g) => g.category)].map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={filter === cat}
+              className={`sw-skills4-chip${filter === cat ? ' is-active' : ''}`}
+              onClick={() => { setFilter(cat); setFlipped(null); }}
+            >
+              {cat !== 'All' && <i aria-hidden="true">{suits[cat]}</i>} {cat}
+            </button>
+          ))}
+          <span className="sw-skills4-spacer" />
+          <button type="button" className="sw-skills4-action" onClick={() => setSeed((v) => v + 1)}>
+            Shuffle deck
+          </button>
+          <button type="button" className="sw-skills4-action is-ghost" onClick={() => setTidy((v) => !v)}>
+            {tidy ? 'Scatter' : 'Tidy up'}
+          </button>
         </div>
+        <div
+          ref={arenaRef}
+          className="sw-skills4-arena"
+          style={{ height: `calc(${rows} * var(--sw-card-row))` }}
+        >
+          <span className="sw-skills4-arena-word" aria-hidden="true">PLAY</span>
+          <AnimatePresence>
+            {deck.map((card, i) => {
+              const col = i % cols;
+              const row = Math.floor(i / cols);
+              const left = ((col + 0.5) / cols) * 100;
+              const top = ((row + 0.5) / rows) * 100;
+              const rot = tidy || reduce ? 0 : (card.jx - 0.5) * 16;
+              const jx = tidy || reduce ? 0 : (card.jx - 0.5) * 34;
+              const jy = tidy || reduce ? 0 : (card.jy - 0.5) * 26;
+              const isFlipped = flipped === card.key;
+              return (
+                <motion.div
+                  key={card.key}
+                  className="sw-skills4-cardwrap"
+                  style={{ left: `calc(${left}% + ${jx}px - var(--sw-card-w) / 2)`, top: `calc(${top}% + ${jy}px - var(--sw-card-h) / 2)`, zIndex: isFlipped ? 40 : i + 1 }}
+                  initial={reduce ? false : { opacity: 0, scale: 0.4, rotate: rot * 3 }}
+                  animate={{ opacity: 1, scale: 1, rotate: rot }}
+                  exit={reduce ? undefined : { opacity: 0, scale: 0.4, rotate: -rot * 2 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 20, delay: Math.min(i * 0.035, 0.6) }}
+                  drag={!reduce}
+                  dragConstraints={arenaRef}
+                  dragElastic={0.14}
+                  dragMomentum={false}
+                  whileDrag={{ scale: 1.1, rotate: 0, zIndex: 60, cursor: 'grabbing' }}
+                  whileHover={reduce ? undefined : { scale: 1.06, rotate: rot * 0.35, zIndex: 50 }}
+                  onDoubleClick={() => setFlipped(isFlipped ? null : card.key)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${card.skill}, ${card.category}. Double tap to flip.`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setFlipped(isFlipped ? null : card.key);
+                    }
+                  }}
+                >
+                  <motion.div
+                    className="sw-skills4-float"
+                    animate={reduce || tidy ? undefined : { y: [0, -7, 0], rotate: [0, rot * 0.12, 0] }}
+                    transition={{ duration: 3 + card.jy * 2.4, repeat: Infinity, ease: 'easeInOut', delay: card.jx * 1.6 }}
+                  >
+                    <motion.div
+                      className={`sw-skills4-card is-${card.category.toLowerCase()}`}
+                      animate={{ rotateY: isFlipped ? 180 : 0 }}
+                      transition={{ type: 'spring', stiffness: 240, damping: 22 }}
+                    >
+                      <span className="sw-skills4-face sw-skills4-front">
+                        <span className="sw-skills4-corner">
+                          <b>{card.skill.slice(0, 1)}</b>
+                          <i aria-hidden="true">{suits[card.category]}</i>
+                        </span>
+                        <span className="sw-skills4-suit" aria-hidden="true">{suits[card.category]}</span>
+                        <b className="sw-skills4-name" style={card.skill.length > 10 ? { fontSize: '.84rem' } : undefined}>{card.skill}</b>
+                        <small>{card.category}</small>
+                        <span className="sw-skills4-corner is-bottom">
+                          <b>{card.skill.slice(0, 1)}</b>
+                          <i aria-hidden="true">{suits[card.category]}</i>
+                        </span>
+                      </span>
+                      <span className="sw-skills4-face sw-skills4-back">
+                        <small>{card.category}</small>
+                        <b>{card.skill}</b>
+                        <p>{notes[card.category] ?? 'Production-proven, shipped with real users.'}</p>
+                        <i aria-hidden="true">AE</i>
+                      </span>
+                    </motion.div>
+                  </motion.div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </div>
+        <p className="sw-skills4-count">
+          {deck.length} cards on the table — every one shipped in a real product.
+        </p>
       </div>
-      <div className="sw-skills3-marquee" aria-hidden="true">
-        <div className="sw-skills3-marquee-track">
+      <div className="sw-skills4-marquee" aria-hidden="true">
+        <div className="sw-skills4-marquee-track">
           {[0, 1].map((copy) => (
-            <span key={copy} className="sw-skills3-marquee-set">
+            <span key={copy} className="sw-skills4-marquee-set">
               {all.map((skill) => (
                 <span key={`${copy}-${skill}`}>{skill}<i>✦</i></span>
               ))}
