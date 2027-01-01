@@ -1038,9 +1038,24 @@ export function ProjectModal({
   project: PortfolioProject | null;
   onClose: () => void;
 }) {
+  const { projects } = usePortfolio();
+  const [current, setCurrent] = useState<PortfolioProject | null>(null);
+  const [view, setView] = useState(0);
+  useEffect(() => { setCurrent(project); setView(0); }, [project]);
+  const shown = current ?? project;
+  const idx = shown ? Math.max(0, projects.findIndex((p) => p.id === shown.id)) : 0;
+  const step = (d: number) => {
+    if (!projects.length) return;
+    setCurrent(projects[(idx + d + projects.length) % projects.length] ?? null);
+    setView(0);
+  };
   useEffect(() => {
     if (!project) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -1048,94 +1063,106 @@ export function ProjectModal({
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [project, onClose]);
-
+  });
+  const views = shown ? [
+    { label: 'Interface', pos: 'center', caption: shown.shortDescription },
+    { label: 'Overview', pos: 'top', caption: shown.longDescription.split('.')[0] + '.' },
+    { label: 'Details', pos: 'bottom', caption: shown.features?.[0] ?? shown.shortDescription },
+  ] : [];
   return (
     <AnimatePresence>
-      {project && (
+      {shown && (
         <motion.div
-          className="sw-modal-backdrop"
+          className="sw-open"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={onClose}
           role="dialog"
           aria-modal="true"
-          aria-label={project.title}
+          aria-label={shown.title}
         >
           <motion.div
-            className="sw-modal"
-            initial={{ opacity: 0, y: 70, scale: 0.985 }}
+            className="sw-open-inner"
+            key={shown.id}
+            initial={{ opacity: 0, y: 40, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 50, scale: 0.985 }}
-            transition={{ duration: 0.5, ease: EASE }}
-            onClick={(e) => e.stopPropagation()}
+            exit={{ opacity: 0, y: 30 }}
+            transition={{ duration: 0.55, ease: EASE }}
           >
-            <div className="sw-modal-media">
-              <img src={project.image} alt={project.title} />
-              {project.badge && <span className="sw-project-badge">{project.badge}</span>}
-            </div>
-            <div className="sw-modal-body">
-              <button className="sw-modal-close" onClick={onClose} aria-label="Close project" autoFocus>
-                <X size={20} />
+            <header className="sw-open-top">
+              <button className="sw-open-close" onClick={onClose} autoFocus>
+                <X size={17} /> Close
               </button>
-              <span className="sw-project-meta">{project.category}</span>
-              <h3>{project.title}</h3>
-              <p className="desc">{project.longDescription}</p>
-
-              <div className="sw-chips">
-                {project.technologies.map((t) => (
-                  <span className="sw-chip" key={t}>
-                    {t}
-                  </span>
-                ))}
+              <div className="sw-open-nav">
+                <span>{String(idx + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+                <button onClick={() => step(-1)} aria-label="Previous project">←</button>
+                <button onClick={() => step(1)} aria-label="Next project">→</button>
               </div>
-
-              {project.features?.length > 0 && (
-                <>
-                  <h4>Key Features</h4>
-                  <ul>
-                    {project.features.map((f) => (
-                      <li key={f}>{f}</li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              {project.challenges?.length > 0 && (
-                <>
-                  <h4>The Challenge</h4>
-                  <ul>
-                    {project.challenges.map((c) => (
-                      <li key={c}>{c}</li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              {project.solutions?.length > 0 && (
-                <>
-                  <h4>The Solution</h4>
-                  <ul>
-                    {project.solutions.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
-                </>
-              )}
-
-              <div className="sw-modal-actions">
-                {project.liveDemo && (
-                  <a href={project.liveDemo} target="_blank" rel="noopener noreferrer" className="sw-btn sw-btn-solid">
-                    Live Demo <ArrowUpRight size={17} className="arr" />
-                  </a>
+            </header>
+            <div className="sw-open-grid">
+              <div className="sw-open-gallery">
+                <div className="sw-open-tabs">
+                  {views.map((v, i) => (
+                    <button key={v.label} className={view === i ? 'is-active' : ''} onClick={() => setView(i)}>
+                      <img src={shown.image} alt="" style={{ objectPosition: v.pos }} />
+                      <span>{v.label}</span>
+                    </button>
+                  ))}
+                </div>
+                <motion.figure
+                  className="sw-open-main"
+                  key={view}
+                  initial={{ opacity: 0, scale: 1.03 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, ease: EASE }}
+                >
+                  <img src={shown.image} alt={shown.title} style={{ objectPosition: views[view]?.pos }} />
+                  {shown.badge && <span className="sw-project-badge">{shown.badge}</span>}
+                </motion.figure>
+                <p className="sw-open-caption">{views[view]?.caption}</p>
+                <div className="sw-open-thumbs">
+                  {views.map((v, i) => (
+                    <button key={v.label} className={view === i ? 'is-active' : ''} onClick={() => setView(i)}>
+                      <img src={shown.image} alt="" style={{ objectPosition: v.pos }} />
+                      <span>{v.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="sw-open-body">
+                <span className="sw-open-meta">{shown.category}{shown.badge ? ` · ${shown.badge}` : ''}</span>
+                <h3>{shown.title}</h3>
+                <p className="desc">{shown.longDescription}</p>
+                <div className="sw-open-chips">
+                  {shown.technologies.map((t) => <span key={t}>{t}</span>)}
+                </div>
+                {shown.features?.length > 0 && (
+                  <>
+                    <h4>Key Features</h4>
+                    <ul>{shown.features.map((f) => <li key={f}>{f}</li>)}</ul>
+                  </>
                 )}
-                {project.github && (
-                  <a href={project.github} target="_blank" rel="noopener noreferrer" className="sw-btn sw-btn-ghost">
-                    GitHub <ArrowUpRight size={17} className="arr" />
-                  </a>
+                {shown.challenges?.length > 0 && (
+                  <>
+                    <h4>The Challenge</h4>
+                    <ul>{shown.challenges.map((c) => <li key={c}>{c}</li>)}</ul>
+                  </>
                 )}
-                <Link to={`/projects/${project.id}`} className="sw-btn sw-btn-ghost" onClick={onClose}>
-                  Full Case Study
-                </Link>
+                {shown.solutions?.length > 0 && (
+                  <>
+                    <h4>The Solution</h4>
+                    <ul>{shown.solutions.map((x) => <li key={x}>{x}</li>)}</ul>
+                  </>
+                )}
+                <div className="sw-open-links">
+                  {shown.liveDemo && (
+                    <a href={shown.liveDemo} target="_blank" rel="noopener noreferrer">Live Demo <ArrowUpRight size={16} /></a>
+                  )}
+                  {shown.github && (
+                    <a href={shown.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={16} /></a>
+                  )}
+                  <Link to={`/projects/${shown.id}`} onClick={onClose}>Full Case Study <ArrowUpRight size={16} /></Link>
+                </div>
               </div>
             </div>
           </motion.div>
