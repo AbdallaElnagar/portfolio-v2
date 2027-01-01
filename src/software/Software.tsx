@@ -4,8 +4,6 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTra
 import {
   ArrowDown,
   ArrowLeft,
-  ArrowRight,
-  MoveHorizontal,
   ArrowUpRight,
   Menu,
   Send,
@@ -811,7 +809,8 @@ function Projects({ onOpen }: { onOpen: (p: PortfolioProject) => void }) {
               key={project.id}
               className={`sw-showcase-card${offset === 0 ? ' is-active' : ''}`}
               style={{
-                transform: `translate(-50%, -50%) translateX(${offset * 108}%) rotateY(${offset * -42}deg) scale(${offset === 0 ? 1 : 0.82})`,
+                transform: `translate(-50%, -50%) translateX(${offset * 104}%) translateZ(${offset === 0 ? 0 : -140}px) rotateY(${offset * -40}deg) scale(${offset === 0 ? 1 : 0.84})`,
+                filter: offset === 0 ? 'none' : 'saturate(.75) brightness(.82)',
                 zIndex: 10 - abs,
                 opacity: abs === 2 ? 0.35 : 1,
               }}
@@ -827,20 +826,6 @@ function Projects({ onOpen }: { onOpen: (p: PortfolioProject) => void }) {
             </article>
           );
         })}
-      </div>
-      <div className="sw-wrap sw-showcase-controls">
-        <span className="sw-showcase-drag"><MoveHorizontal size={16} /> Drag to explore</span>
-        <div className="sw-showcase-nav">
-          <button type="button" onClick={() => go(-1)} aria-label="Previous project"><ArrowLeft size={17} /></button>
-          <div className="sw-showcase-segments">
-            {projects.map((project, i) => (
-              <button key={project.id} type="button" aria-label={`Go to ${project.title}`}
-                className={i === active ? 'is-active' : ''} onClick={() => setActive(i)} />
-            ))}
-          </div>
-          <button type="button" onClick={() => go(1)} aria-label="Next project"><ArrowRight size={17} /></button>
-        </div>
-        <span className="sw-showcase-counter"><b>{String(active + 1).padStart(2, '0')}</b> / {String(total).padStart(2, '0')}</span>
       </div>
     </section>
   );
