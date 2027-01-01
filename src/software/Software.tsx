@@ -498,60 +498,82 @@ function Hero({ started = true }: { started?: boolean }) {
 
   return (
     <section id="home" className="sw-hero" ref={ref}>
-      <div className="sw-wrap">
-        <motion.h1
-          className="sw-display"
-          aria-label={profile.name}
-          style={reduce ? undefined : { y: titleY, scale: titleScale, opacity: fadeOut, transformOrigin: 'left center' }}
-        >
-          <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.06em', marginBottom: '-0.06em' }}>
-            <motion.span className="row" variants={line} initial="hidden" animate={started ? "show" : "hidden"} custom={0}>
-              Abdalla
-              <img className="sw-hero-photo" src="/images/abdalla.jpg" alt="" />
-            </motion.span>
-          </span>
-          <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.08em' }}>
-            <motion.span className="row outline" variants={line} initial="hidden" animate={started ? "show" : "hidden"} custom={1}>
-              Elnagar
-            </motion.span>
-          </span>
-        </motion.h1>
+      <div className="sw-wrap sw-hero-grid">
+        <div className="sw-hero-copy">
+          <motion.h1
+            className="sw-display"
+            aria-label={profile.name}
+            style={reduce ? undefined : { y: titleY, scale: titleScale, opacity: fadeOut, transformOrigin: 'left center' }}
+          >
+            <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.06em', marginBottom: '-0.06em' }}>
+              <motion.span className="row" variants={line} initial="hidden" animate={started ? "show" : "hidden"} custom={0}>
+                Abdalla
+              </motion.span>
+            </span>
+            <span style={{ display: 'block', overflow: 'hidden', paddingBottom: '0.08em' }}>
+              <motion.span className="row outline" variants={line} initial="hidden" animate={started ? "show" : "hidden"} custom={1}>
+                Elnagar
+              </motion.span>
+            </span>
+          </motion.h1>
 
-        <motion.div className="sw-hero-sub" style={reduce ? undefined : { y: subY, opacity: fadeOut }}>
-          <motion.p
-            className="sw-hero-role"
-            initial={{ opacity: 0, y: 24 }}
-            animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-            transition={{ duration: 0.85, delay: 0.45, ease: EASE }}
-          >
-            Full Stack Software Engineer —{' '}
-            <span className="sw-serif">products people use.</span>
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-            transition={{ duration: 0.85, delay: 0.58, ease: EASE }}
-          >
-            <p className="sw-hero-desc">Founder, GMDware.</p>
-            <div className="sw-hero-actions">
-              <MagneticLink
-                href="/#projects"
-                className="sw-btn sw-btn-solid"
-                onClick={(e) => { e.preventDefault(); scrollToSection('projects'); }}
-              >
-                View Projects <ArrowUpRight size={17} className="arr" />
-              </MagneticLink>
-              <MagneticLink
-                href="/#contact"
-                className="sw-btn sw-btn-ghost"
-                onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}
-              >
-                Start a Conversation
-              </MagneticLink>
-            </div>
+          <motion.div className="sw-hero-sub" style={reduce ? undefined : { y: subY, opacity: fadeOut }}>
+            <motion.p
+              className="sw-hero-role"
+              initial={{ opacity: 0, y: 24 }}
+              animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+              transition={{ duration: 0.85, delay: 0.45, ease: EASE }}
+            >
+              Full Stack Software Engineer building{' '}
+              <span className="sw-serif">products people actually use</span> — SaaS, platforms
+              &amp; business systems.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+              transition={{ duration: 0.85, delay: 0.58, ease: EASE }}
+            >
+              <p className="sw-hero-desc">{profile.tagline}. From first sketch to deployed product, with real users on the other side.</p>
+              <div className="sw-hero-actions">
+                <MagneticLink
+                  href="/#projects"
+                  className="sw-btn sw-btn-solid"
+                  onClick={(e) => { e.preventDefault(); scrollToSection('projects'); }}
+                >
+                  View Projects <ArrowUpRight size={17} className="arr" />
+                </MagneticLink>
+                <MagneticLink
+                  href="/#contact"
+                  className="sw-btn sw-btn-ghost"
+                  onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}
+                >
+                  Start a Conversation
+                </MagneticLink>
+              </div>
+            </motion.div>
           </motion.div>
-        </motion.div>
+        </div>
 
+        <motion.figure
+          className="sw-hero-portrait"
+          initial={{ opacity: 0, y: 70, scale: 0.96, filter: 'blur(10px)' }}
+          animate={started ? { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' } : { opacity: 0, y: 70, scale: 0.96, filter: 'blur(10px)' }}
+          transition={{ duration: 1, delay: 0.35, ease: EASE }}
+          whileHover={reduce ? undefined : { scale: 1.015, rotate: -0.6 }}
+        >
+          <span className="sw-hero-portrait-frame" aria-hidden="true" />
+          <span className="sw-hero-portrait-media">
+            <img src="/images/abdalla.jpg" alt={profile.name} />
+            <span className="sw-hero-portrait-shade" aria-hidden="true" />
+            <figcaption>
+              <span>
+                <small>Full Stack Software Engineer</small>
+                <b>Founder, GMDware</b>
+              </span>
+              <i>SW</i>
+            </figcaption>
+          </span>
+        </motion.figure>
       </div>
 
       <motion.div className="sw-marquee" aria-hidden="true" style={reduce ? undefined : { skewX: marqueeSkew }}>

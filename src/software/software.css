@@ -122,35 +122,26 @@
 }
 
 /* ---------- Hero ---------- */
-.sw-hero { padding: 9.5rem 0 0; position: relative; }
+.sw-hero { padding: 8.5rem 0 0; position: relative; }
+.sw-hero-grid {
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
+  gap: 3rem 4rem; align-items: center;
+}
+.sw-hero-copy { min-width: 0; }
 .sw-hero h1 {
   margin: 0;
-  font-size: clamp(3.4rem, 11.5vw, 11rem);
+  font-size: clamp(3.4rem, 7.2vw, 6.9rem);
 }
 .sw-hero h1 .row { display: flex; align-items: center; gap: 0.18em; flex-wrap: nowrap; }
 .sw-hero h1 .outline {
   color: transparent;
   -webkit-text-stroke: 2px var(--ink);
 }
-.sw-hero-photo {
-  height: 1.02em; width: 2.7em; object-fit: cover; object-position: center 20%; align-self: center;
-  border-radius: 999px; flex: none;
-  animation: sw-hero-photo-float 5s ease-in-out infinite;
-  will-change: transform;
-}
-@keyframes sw-hero-photo-float {
-  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
-  50% { transform: translateY(-0.045em) scale(1.035) rotate(-1deg); }
-}
-@media (prefers-reduced-motion: reduce) { .sw-hero-photo { animation: none; } }
-.sw-hero-sub {
-  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 2rem 4rem; margin-top: 2.6rem; align-items: start; text-align: left;
-}
-.sw-hero-role { margin: 0; text-align: left; font-size: clamp(1.35rem, 2.6vw, 2rem); font-weight: 650; line-height: 1.25; letter-spacing: -0.02em; }
+.sw-hero-sub { margin-top: 2rem; text-align: left; max-width: 38rem; }
+.sw-hero-role { margin: 0; text-align: left; font-size: clamp(1.35rem, 2.4vw, 1.9rem); font-weight: 650; line-height: 1.3; letter-spacing: -0.02em; }
 .sw-hero-role .sw-serif { color: var(--blue); font-size: 1.12em; }
-.sw-hero-desc { margin: 0; text-align: left; color: var(--ink-2); font-size: 1.02rem; line-height: 1.65; max-width: 34rem; }
-.sw-hero-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.6rem; }
+.sw-hero-desc { margin: 1.1rem 0 0; text-align: left; color: var(--ink-2); font-size: 1.02rem; line-height: 1.65; max-width: 34rem; }
+.sw-hero-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.9rem; }
 .sw-btn {
   display: inline-flex; align-items: center; gap: 0.55rem;
   padding: 0.95rem 1.7rem; border-radius: 999px;
@@ -165,43 +156,66 @@
 .sw-btn .arr { transition: transform 0.25s ease; }
 .sw-btn:hover .arr { transform: translate(2px, -2px); }
 
-.sw-hero-strip {
-  margin-top: 3.4rem;
-  display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 1rem;
+/* Large disciplined portrait card, right side — same discipline as IT hero. */
+.sw-hero-portrait {
+  position: relative; margin: 0; justify-self: end;
+  width: min(100%, 380px);
 }
-.sw-hero-card {
-  position: relative; border-radius: 1.4rem; overflow: hidden;
-  aspect-ratio: 4 / 3; background: var(--ink);
+.sw-hero-portrait-frame {
+  position: absolute; inset: 1.1rem -1.1rem -1.1rem 1.1rem;
+  border-radius: 2rem; background: var(--blue); opacity: 0.16;
 }
-.sw-hero-card img { width: 100%; height: 100%; object-fit: cover; }
-.sw-hero-card figcaption {
-  position: absolute; left: 1rem; bottom: 1rem;
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  padding: 0.45rem 0.9rem; border-radius: 999px;
-  background: rgba(18,20,26,0.72); color: #fff; backdrop-filter: blur(8px);
-  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em;
+.sw-hero-portrait-media {
+  position: relative; display: block; overflow: hidden;
+  border-radius: 2rem; aspect-ratio: 4 / 5; max-height: 480px; width: 100%;
+  border: 1px solid var(--line); background: var(--paper-2);
+  box-shadow: 0 30px 70px rgba(18,20,26,0.20);
+  animation: sw-hero-portrait-float 5.5s ease-in-out infinite;
+  will-change: transform;
 }
-.sw-hero-card--type {
-  background: var(--blue); color: #fff;
-  display: flex; flex-direction: column; justify-content: space-between;
-  padding: 1.4rem;
+.sw-hero-portrait-media img {
+  width: 100%; height: 112%; object-fit: cover; object-position: 50% 18%;
+  animation: sw-hero-portrait-zoom 9s ease-in-out infinite alternate;
+  will-change: transform;
 }
-.sw-hero-card--type .big {
-  font-family: 'Archivo', sans-serif; font-weight: 850; text-transform: uppercase;
-  font-size: clamp(1.9rem, 3.4vw, 3rem); line-height: 0.95; letter-spacing: -0.03em;
+.sw-hero-portrait-shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(18,20,26,0.88), transparent 46%);
 }
-.sw-hero-card--type .small { font-size: 0.85rem; font-weight: 600; opacity: 0.85; }
+.sw-hero-portrait figcaption {
+  position: absolute; left: 1.25rem; right: 1.25rem; bottom: 1.15rem;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
+  color: #fff;
+}
+.sw-hero-portrait figcaption small {
+  display: block; font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 0.24em; text-transform: uppercase; color: var(--blue-soft);
+}
+.sw-hero-portrait figcaption b { display: block; margin-top: 0.3rem; font-size: 1.2rem; font-weight: 850; }
+.sw-hero-portrait figcaption i {
+  font-style: normal; padding: 0.3rem 0.7rem; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.45); background: rgba(18,20,26,0.45);
+  font-size: 0.62rem; font-weight: 800; letter-spacing: 0.16em;
+}
+@keyframes sw-hero-portrait-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes sw-hero-portrait-zoom {
+  from { transform: scale(1.04) translateY(0); }
+  to { transform: scale(1.1) translateY(-1.5%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-hero-portrait-media, .sw-hero-portrait-media img { animation: none; }
+}
 @media (max-width: 900px) {
-  .sw-hero { padding-top: 7.5rem; }
-  .sw-hero-sub { grid-template-columns: 1fr; gap: 1.2rem; }
-  .sw-hero-strip { grid-template-columns: 1fr 1fr; }
-  .sw-hero-card:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  .sw-hero { padding-top: 7rem; }
+  .sw-hero-grid { grid-template-columns: 1fr; gap: 2.4rem; }
+  .sw-hero-portrait { justify-self: center; width: min(100%, 340px); }
 }
 @media (max-width: 560px) {
-  .sw-hero h1 { font-size: clamp(2.7rem, 13.2vw, 4.2rem); }
-  .sw-hero-photo { width: 2.15em; }
-  .sw-hero-strip { grid-template-columns: 1fr; }
-  .sw-hero-card { aspect-ratio: 16 / 10; }
+  .sw-hero h1 { font-size: clamp(2.9rem, 14vw, 4.2rem); }
+  .sw-hero-actions .sw-btn { padding: 0.85rem 1.35rem; }
 }
 
 /* ---------- Marquee ---------- */
