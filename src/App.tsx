@@ -45,7 +45,7 @@ function Shell() {
   }, [isIt]);
 
   return (
-      <div className={`min-h-screen relative overflow-x-hidden ${isIt ? 'bg-[#020617]' : 'bg-[#f3f0e9]'}`}>
+      <div className={`min-h-screen relative overflow-x-clip ${isIt ? 'bg-[#020617]' : 'bg-[#f3f0e9]'}`}>
         <Toaster
           position="bottom-right"
           toastOptions={{

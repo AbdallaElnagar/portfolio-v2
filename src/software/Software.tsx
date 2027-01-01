@@ -893,7 +893,7 @@ function Experience() {
       id="experience"
       ref={ref}
       className="sw-exp-scroll"
-      style={reduce ? undefined : { height: `calc(100svh + ${experience.length * 95}svh)` }}
+      style={reduce ? undefined : { height: `calc(100svh + ${experience.length * 55}svh)` }}
     >
       <div className="sw-exp-sticky">
         <video
@@ -925,15 +925,10 @@ function Experience() {
           <p className="sw-exp-count">{String(active + 1).padStart(2, '0')} / {String(experience.length).padStart(2, '0')} — keep scrolling, the film walks with you</p>
         </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.article
-            key={job.id}
-            className="sw-exp-panel"
-            initial={reduce ? false : { opacity: 0, y: 90, filter: 'blur(6px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={reduce ? undefined : { opacity: 0, y: -70, filter: 'blur(6px)' }}
-            transition={{ duration: 0.6, ease: EASE }}
-          >
+        <div className="sw-exp-body">
+          {/* Keyed remount + CSS entrance: no exit queue, so fast
+              scrolling can never leave a blank black panel. */}
+          <article key={job.id} className="sw-exp-panel">
             <p className="sw-exp-date">
               {fmtDate(job.startDate)} — <b className={job.current ? 'now' : ''}>{fmtDate(job.endDate)}</b>
               <span>{job.location}</span>
@@ -942,28 +937,28 @@ function Experience() {
             <p className="sw-exp-company">{job.company}</p>
             <p className="sw-exp-desc">{job.description}</p>
             <ul>
-              {job.achievements.slice(0, 3).map((a) => <li key={a}>{a}</li>)}
+              {job.achievements.slice(0, 2).map((a) => <li key={a}>{a}</li>)}
             </ul>
             <div className="sw-chips">
               {job.technologies.slice(0, 6).map((t) => <span className="sw-chip" key={t}>{t}</span>)}
             </div>
-          </motion.article>
-        </AnimatePresence>
+          </article>
 
-        <nav className="sw-exp-steps" aria-label="Experience steps">
-          {experience.map((j, i) => (
-            <button
-              key={j.id}
-              type="button"
-              className={i === active ? 'is-on' : i < active ? 'is-past' : ''}
-              onClick={() => goTo(i)}
-              aria-current={i === active}
-            >
-              <span>{String(i + 1).padStart(2, '0')}</span>
-              {j.company}
-            </button>
-          ))}
-        </nav>
+          <nav className="sw-exp-steps" aria-label="Experience steps">
+            {experience.map((j, i) => (
+              <button
+                key={j.id}
+                type="button"
+                className={i === active ? 'is-on' : i < active ? 'is-past' : ''}
+                onClick={() => goTo(i)}
+                aria-current={i === active}
+              >
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                {j.company}
+              </button>
+            ))}
+          </nav>
+        </div>
       </div>
     </section>
   );

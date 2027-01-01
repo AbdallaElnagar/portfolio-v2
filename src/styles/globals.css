@@ -25,7 +25,11 @@
   }
 
   body {
-    @apply text-white font-sans overflow-x-hidden;
+    @apply text-white font-sans;
+    /* clip (not hidden): hidden on html/body creates a scroll container
+       that breaks position:sticky (Experience pinned film scrolled away
+       leaving long black). clip prevents x-scroll and keeps sticky. */
+    overflow-x: clip;
     font-feature-settings:
       'rlig' 1,
       'calt' 1;
@@ -36,7 +40,7 @@
     scroll-behavior: smooth;
     scroll-padding-top: 100px; /* Account for floating header */
     background-color: #050b14;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Scrollbar */
