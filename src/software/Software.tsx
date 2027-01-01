@@ -675,7 +675,7 @@ function About() {
                   <span className="sw-about2-photo-frame" aria-hidden="true" />
                   <span className="sw-about2-photo-media">
                     <Parallax speed={20} className="sw-about2-parallax">
-                      <img src="/images/abdalla.jpg" alt={profile.name} />
+                      <img src="/images/abdalla-about.jpg" alt={profile.name} />
                     </Parallax>
                     <span className="sw-about2-photo-shade" aria-hidden="true" />
                     <figcaption>
