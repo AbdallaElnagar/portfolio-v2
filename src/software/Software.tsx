@@ -669,53 +669,138 @@ function About() {
 
 function Skills() {
   const { skills } = usePortfolio();
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reduce = useReducedMotion();
   const notes: Record<string, string> = {
     Frontend: 'Interfaces people understand at a glance — fast, responsive, alive.',
     Backend: 'APIs and business logic that stay clean as the product grows.',
     DevOps: 'Shipping, servers and automation — from commit to production.',
     Databases: 'Data modeled for real operations, not just demos.',
   };
+  useEffect(() => {
+    if (paused || reduce || skills.length < 2) return;
+    const t = setInterval(() => setActive((a) => (a + 1) % skills.length), 3600);
+    return () => clearInterval(t);
+  }, [paused, reduce, skills.length]);
+  const group = skills[Math.min(active, skills.length - 1)];
+  const all = skills.flatMap((g) => g.skills);
+  if (!group) return null;
   return (
-    <section id="skills" className="sw-skills2">
-      <div className="sw-skills2-shell">
-        <div className="sw-skills2-panel">
-          <span className="sw-about2-glow" aria-hidden="true" />
-          <span className="sw-about2-grid-lines" aria-hidden="true" />
-          <span className="sw-skills2-ghost" aria-hidden="true">SKILLS</span>
-          <div className="sw-skills2-in">
-            <Live y={44} amount={0.4}>
-              <div className="sw-about2-top">
-                <span className="sw-eyebrow">Technical Skills</span>
-                <span className="sw-about2-badge"><i aria-hidden="true" /> Full-Stack Toolkit</span>
-              </div>
-            </Live>
-            <div className="sw-skills2-head">
-              <Live y={64} scale={0.97} amount={0.35}>
-                <h2 className="sw-display sw-skills2-title">What I <span className="sw-serif">work</span><br />with<span className="sw-about2-dot">.</span></h2>
-              </Live>
-              <Live delay={0.12} y={40} x={36} amount={0.35}>
-                <p className="sw-skills2-note">A full-stack toolkit — interface, server, data, and the infrastructure that ships it.</p>
-              </Live>
-            </div>
-            <div className="sw-skills2-grid">
-              {skills.map((group, i) => (
-                <Live key={group.category} delay={i * 0.09} y={52} x={i % 2 ? 44 : -44} scale={0.95} amount={0.35}>
-                  <article className="sw-skills2-card">
-                    <div className="sw-skills2-card-top">
-                      <span className="sw-skills2-idx">0{i + 1}</span>
-                      <span className="sw-skills2-count">{group.skills.length} tools</span>
-                    </div>
-                    <h3>{group.category}</h3>
-                    <p>{notes[group.category] ?? 'Tools I use to build and ship real products.'}</p>
-                    <div className="sw-skills2-chips">
-                      {group.skills.map((skill) => <span key={skill}>{skill}</span>)}
-                    </div>
-                    <span className="sw-skills2-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, group.skills.length * 14)}%` }} /></span>
-                  </article>
-                </Live>
-              ))}
-            </div>
+    <section id="skills" className="sw-skills3">
+      <div className="sw-skills3-in">
+        <Live y={44} amount={0.4}>
+          <div className="sw-skills3-top">
+            <span className="sw-eyebrow">Technical Skills</span>
+            <span className="sw-skills3-hint">Hover or tap a layer — the stack updates live</span>
           </div>
+        </Live>
+        <Live y={64} scale={0.97} amount={0.35}>
+          <h2 className="sw-display sw-skills3-title">
+            My <span className="sw-serif">stack</span>, layer
+            <br />
+            by layer<span className="sw-skills3-dot">.</span>
+          </h2>
+        </Live>
+        <div
+          className="sw-skills3-stage"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+        >
+          <div className="sw-skills3-tabs" role="tablist" aria-label="Skill categories">
+            {skills.map((g, i) => (
+              <button
+                key={g.category}
+                type="button"
+                role="tab"
+                aria-selected={i === active}
+                className={`sw-skills3-tab${i === active ? ' is-active' : ''}`}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => setActive(i)}
+              >
+                <span className="sw-skills3-tab-idx">0{i + 1}</span>
+                <span className="sw-skills3-tab-name">{g.category}</span>
+                <span className="sw-skills3-tab-count">{g.skills.length} tools</span>
+                <span className="sw-skills3-tab-arrow" aria-hidden="true">→</span>
+                {i === active && !paused && !reduce && (
+                  <motion.span
+                    key={`bar-${active}`}
+                    className="sw-skills3-tab-progress"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 3.6, ease: 'linear' }}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            ))}
+          </div>
+          <Live y={56} x={44} scale={0.96} amount={0.3}>
+            <div className="sw-skills3-term">
+              <div className="sw-skills3-term-bar">
+                <span className="sw-skills3-dots" aria-hidden="true"><i /><i /><i /></span>
+                <span>abdalla@portfolio: ~/stack</span>
+                <span className="sw-skills3-term-live"><i aria-hidden="true" /> live</span>
+              </div>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={group.category}
+                  className="sw-skills3-term-body"
+                  initial={reduce ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduce ? undefined : { opacity: 0, y: -10 }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                >
+                  <p className="sw-skills3-cmd">
+                    <span className="sw-skills3-prompt">$</span> abdalla --stack{' '}
+                    <b>{group.category.toLowerCase()}</b>
+                  </p>
+                  <p className="sw-skills3-comment">
+                    {'// '}{notes[group.category] ?? 'Tools I use to build and ship real products.'}
+                  </p>
+                  <p className="sw-skills3-code">
+                    <span className="sw-skills3-kw">const</span>{' '}
+                    <span className="sw-skills3-var">{group.category.toLowerCase()}</span>{' '}
+                    <span className="sw-skills3-punc">= [</span>
+                  </p>
+                  <ul className="sw-skills3-list">
+                    {group.skills.map((skill, i) => (
+                      <motion.li
+                        key={skill}
+                        initial={reduce ? false : { opacity: 0, x: -16 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.35, delay: 0.05 + i * 0.055, ease: EASE }}
+                      >
+                        <span className="sw-skills3-ln">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="sw-skills3-str">&apos;{skill}&apos;</span>
+                        <span className="sw-skills3-punc">,</span>
+                      </motion.li>
+                    ))}
+                  </ul>
+                  <p className="sw-skills3-code">
+                    <span className="sw-skills3-punc">];</span>{' '}
+                    <span className="sw-skills3-comment">
+                      {'// '}{group.skills.length} tools, production-proven
+                    </span>
+                    <span className="sw-skills3-cursor" aria-hidden="true" />
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </Live>
+        </div>
+      </div>
+      <div className="sw-skills3-marquee" aria-hidden="true">
+        <div className="sw-skills3-marquee-track">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="sw-skills3-marquee-set">
+              {all.map((skill) => (
+                <span key={`${copy}-${skill}`}>{skill}<i>✦</i></span>
+              ))}
+            </span>
+          ))}
         </div>
       </div>
     </section>
