@@ -4,6 +4,8 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTra
 import {
   ArrowDown,
   ArrowLeft,
+  ArrowRight,
+  MoveHorizontal,
   ArrowUpRight,
   Menu,
   Send,
@@ -771,31 +773,74 @@ function ProjectRow({
 
 function Projects({ onOpen }: { onOpen: (p: PortfolioProject) => void }) {
   const { projects } = usePortfolio();
-  const featured = projects.filter((p) => p.featured).slice(0, 4);
-  const shown = featured.length ? featured : projects.slice(0, 4);
+  const [active, setActive] = useState(0);
+  const dragX = useRef<number | null>(null);
+  const dragged = useRef(false);
+  const total = projects.length;
+  const go = (dir: number) => setActive((a) => (a + dir + total) % total);
+  if (!total) return null;
   return (
-    <section id="projects" className="sw-section sw-live-section" style={{ paddingTop: 0 }}>
-      <GhostWord word="Work" />
+    <section id="projects" className="sw-section sw-showcase">
       <div className="sw-wrap">
-        <SectionHead
-          eyebrow="Featured Projects"
-          title={
-            <>
-              Selected <span className="sw-serif">work</span>
-            </>
-          }
-          note="Real products, built end to end — click any project for the full story."
-        />
-        <div className="sw-projects">
-          {shown.map((p, i) => (
-            <ProjectRow key={p.id} project={p} index={i} onOpen={onOpen} />
-          ))}
+        <div className="sw-showcase-head">
+          <h2><span className="sw-showcase-script">Selected</span>Projects<span className="sw-showcase-dot">.</span></h2>
+          <a className="sw-showcase-github" href="https://github.com/AbdallaElnagar" target="_blank" rel="noopener noreferrer">
+            GitHub profile <ArrowUpRight size={16} />
+          </a>
         </div>
-        <Live className="sw-projects-more" y={40} scale={0.94} amount={0.6}>
-          <Link to="/projects" className="sw-btn sw-btn-ghost">
-            View All Projects <ArrowUpRight size={17} className="arr" />
-          </Link>
-        </Live>
+      </div>
+      <div
+        className="sw-showcase-stage"
+        onPointerDown={(e) => { dragX.current = e.clientX; dragged.current = false; }}
+        onPointerMove={(e) => {
+          if (dragX.current === null) return;
+          const dx = e.clientX - dragX.current;
+          if (Math.abs(dx) > 60) { go(dx < 0 ? 1 : -1); dragX.current = e.clientX; dragged.current = true; }
+        }}
+        onPointerUp={() => { dragX.current = null; }}
+        onPointerLeave={() => { dragX.current = null; }}
+      >
+        {projects.map((project, i) => {
+          let offset = i - active;
+          if (offset > total / 2) offset -= total;
+          if (offset < -total / 2) offset += total;
+          const abs = Math.abs(offset);
+          if (abs > 2) return null;
+          return (
+            <article
+              key={project.id}
+              className={`sw-showcase-card${offset === 0 ? ' is-active' : ''}`}
+              style={{
+                transform: `translate(-50%, -50%) translateX(${offset * 108}%) rotateY(${offset * -42}deg) scale(${offset === 0 ? 1 : 0.82})`,
+                zIndex: 10 - abs,
+                opacity: abs === 2 ? 0.35 : 1,
+              }}
+              onClick={() => { if (dragged.current) return; if (offset === 0) onOpen(project); else setActive(i); }}
+            >
+              <div className="sw-showcase-card-top">
+                <span>+ {offset === 0 ? 'FEATURED PROJECT' : project.category.toUpperCase()}</span>
+                <span className="sw-showcase-open"><ArrowUpRight size={18} /></span>
+              </div>
+              <div className="sw-showcase-media"><img src={project.image} alt={project.title} loading="lazy" draggable={false} /></div>
+              <h3>{project.title}</h3>
+              <p>{project.shortDescription}</p>
+            </article>
+          );
+        })}
+      </div>
+      <div className="sw-wrap sw-showcase-controls">
+        <span className="sw-showcase-drag"><MoveHorizontal size={16} /> Drag to explore</span>
+        <div className="sw-showcase-nav">
+          <button type="button" onClick={() => go(-1)} aria-label="Previous project"><ArrowLeft size={17} /></button>
+          <div className="sw-showcase-segments">
+            {projects.map((project, i) => (
+              <button key={project.id} type="button" aria-label={`Go to ${project.title}`}
+                className={i === active ? 'is-active' : ''} onClick={() => setActive(i)} />
+            ))}
+          </div>
+          <button type="button" onClick={() => go(1)} aria-label="Next project"><ArrowRight size={17} /></button>
+        </div>
+        <span className="sw-showcase-counter"><b>{String(active + 1).padStart(2, '0')}</b> / {String(total).padStart(2, '0')}</span>
       </div>
     </section>
   );
