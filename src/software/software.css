@@ -123,14 +123,8 @@
 
 /* ---------- Hero ---------- */
 .sw-hero { padding: 9.5rem 0 0; position: relative; }
-.sw-hero-meta {
-  display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem;
-  padding-bottom: 1.4rem; border-bottom: 1px solid var(--line);
-  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2);
-}
-.sw-hero-meta .dot { color: var(--blue); }
 .sw-hero h1 {
-  margin: 2.2rem 0 0;
+  margin: 0;
   font-size: clamp(3.4rem, 11.5vw, 11rem);
 }
 .sw-hero h1 .row { display: flex; align-items: center; gap: 0.18em; flex-wrap: nowrap; }

@@ -506,20 +506,6 @@ function Hero({ started = true }: { started?: boolean }) {
   return (
     <section id="home" className="sw-hero" ref={ref}>
       <div className="sw-wrap">
-        <motion.div
-          style={reduce ? undefined : { opacity: fadeOut }}
-          className="sw-hero-meta"
-          initial={{ opacity: 0, y: 16 }}
-          animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-          transition={{ duration: 0.7, ease: EASE }}
-        >
-          <span>
-            <span className="dot">●</span> Available for projects &amp; roles
-          </span>
-          <span>{profile.location}</span>
-          <span>Founder — GMDware</span>
-        </motion.div>
-
         <motion.h1
           className="sw-display"
           aria-label={profile.name}
