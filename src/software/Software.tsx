@@ -843,6 +843,8 @@ function fmtDate(d: string | null) {
 function Experience() {
   const ref = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const [dot, setDot] = useState({ x: 0, y: 600 });
   const targetTime = useRef(0);
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
@@ -859,6 +861,14 @@ function Experience() {
     }
     const next = Math.min(experience.length - 1, Math.max(0, Math.floor(v * experience.length)));
     setActive((prev) => (prev === next ? prev : next));
+  });
+
+  /* Travelling light dot on the glowing path, synced to scroll. */
+  useMotionValueEvent(progress, 'change', (v) => {
+    const path = pathRef.current;
+    if (!path) return;
+    const pt = path.getPointAtLength(Math.min(1, Math.max(0, v)) * path.getTotalLength());
+    setDot({ x: pt.x, y: pt.y });
   });
 
   useEffect(() => {
@@ -899,7 +909,8 @@ function Experience() {
         <video
           ref={videoRef}
           className="sw-exp-video"
-          src="/videos/experience-journey.mp4"
+          src="/videos/experience-walk-world.mp4"
+          poster="/videos/experience-walk-world-poster.jpg"
           muted
           playsInline
           preload="auto"
@@ -913,6 +924,37 @@ function Experience() {
         />
         <div className="sw-exp-shade" aria-hidden="true" />
 
+        {/* Glowing winding path through the world (reference layout):
+            experiences sit alternately left / right along it. */}
+        <svg className="sw-exp-path" viewBox="0 0 1440 810" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            className="sw-exp-path-base"
+            d="M -60 600 C 90 545, 150 560, 235 548 C 360 530, 430 655, 575 640 C 705 626, 760 500, 900 470 C 1015 445, 1060 530, 1180 560 C 1290 588, 1390 560, 1500 505"
+          />
+          <motion.path
+            ref={pathRef}
+            className="sw-exp-path-glow"
+            d="M -60 600 C 90 545, 150 560, 235 548 C 360 530, 430 655, 575 640 C 705 626, 760 500, 900 470 C 1015 445, 1060 530, 1180 560 C 1290 588, 1390 560, 1500 505"
+            style={reduce ? { pathLength: 1 } : { pathLength: progress }}
+          />
+          {[
+            { x: 235, y: 548 },
+            { x: 575, y: 640 },
+            { x: 900, y: 470 },
+            { x: 1180, y: 560 },
+          ].slice(0, experience.length).map((n, i) => (
+            <circle
+              key={experience[i]?.id ?? i}
+              cx={n.x}
+              cy={n.y}
+              r={i === active ? 9 : 6}
+              className={`sw-exp-node${i === active ? ' is-on' : i < active ? ' is-past' : ''}`}
+            />
+          ))}
+          <circle cx={dot.x} cy={dot.y} r="7" className="sw-exp-dot" />
+          <circle cx={dot.x} cy={dot.y} r="18" className="sw-exp-dot-halo" />
+        </svg>
+
         <div className="sw-exp-head">
           <p className="sw-exp-script">My journey</p>
           <h2>Experience<span>.</span></h2>
@@ -925,10 +967,10 @@ function Experience() {
           <p className="sw-exp-count">{String(active + 1).padStart(2, '0')} / {String(experience.length).padStart(2, '0')} — keep scrolling, the film walks with you</p>
         </div>
 
-        <div className="sw-exp-body">
+        <div className={`sw-exp-body${active % 2 === 1 ? ' is-right' : ''}`}>
           {/* Keyed remount + CSS entrance: no exit queue, so fast
               scrolling can never leave a blank black panel. */}
-          <article key={job.id} className="sw-exp-panel">
+          <article key={job.id} className={`sw-exp-panel${active % 2 === 1 ? ' from-right' : ' from-left'}`}>
             <p className="sw-exp-date">
               {fmtDate(job.startDate)} — <b className={job.current ? 'now' : ''}>{fmtDate(job.endDate)}</b>
               <span>{job.location}</span>
