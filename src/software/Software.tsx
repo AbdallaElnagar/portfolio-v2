@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity, useMotionValueEvent } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity, } from 'framer-motion';
 import {
   ArrowDown,
   ArrowLeft,
@@ -840,52 +840,182 @@ function fmtDate(d: string | null) {
   return `${months[Number(m) - 1] ?? ''} ${y}`;
 }
 
+const EXP_FRAME_COUNT = 144;
+const expFrameUrl = (i: number) => `/videos/exp-frames/f-${String(i + 1).padStart(3, '0')}.webp`;
+
 function Experience() {
   const ref = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
-  const [dot, setDot] = useState({ x: 0, y: 600 });
-  const targetTime = useRef(0);
+  const dotRef = useRef<SVGCircleElement>(null);
+  const haloRef = useRef<SVGCircleElement>(null);
+  const trackRef = useRef<HTMLSpanElement>(null);
+  const panelRefs = useRef<Array<HTMLElement | null>>([]);
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.4 });
 
-  /* Scroll scrubs the background video: your scroll position IS the
-     video timeline, like walking through the journey. A rAF loop eases
-     currentTime toward the scroll target so it glides, never jumps. */
-  useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    const video = videoRef.current;
-    if (video && Number.isFinite(video.duration) && video.duration > 0) {
-      targetTime.current = Math.min(video.duration - 0.05, Math.max(0, v * video.duration));
-    }
-    const next = Math.min(experience.length - 1, Math.max(0, Math.floor(v * experience.length)));
-    setActive((prev) => (prev === next ? prev : next));
-  });
-
-  /* Travelling light dot on the glowing path, synced to scroll. */
-  useMotionValueEvent(progress, 'change', (v) => {
-    const path = pathRef.current;
-    if (!path) return;
-    const pt = path.getPointAtLength(Math.min(1, Math.max(0, v)) * path.getTotalLength());
-    setDot({ x: pt.x, y: pt.y });
-  });
-
+  /* Live film, not a slideshow: the walk is a 144-frame sequence drawn
+     on canvas every animation frame. Scroll progress is smoothed with
+     a time-based lerp and adjacent frames crossfade, so the world
+     moves continuously under your finger — no video seeking, no jumps.
+     Roles pass by continuously too: each panel's opacity / position is
+     a pure function of the same smoothed progress, alternating sides. */
   useEffect(() => {
-    if (reduce) return;
+    const section = ref.current;
+    const canvas = canvasRef.current;
+    if (!section || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const frames: HTMLImageElement[] = new Array(EXP_FRAME_COUNT);
+    let loaded = 0;
+    let started = false;
+    const startLoading = () => {
+      if (started) return;
+      started = true;
+      for (let i = 0; i < EXP_FRAME_COUNT; i++) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => { loaded++; };
+        img.src = expFrameUrl(i);
+        frames[i] = img;
+      }
+    };
+    const io = new IntersectionObserver(
+      (entries) => { if (entries.some((e) => e.isIntersecting)) startLoading(); },
+      { rootMargin: '250% 0px' },
+    );
+    io.observe(section);
+
+    const nearestLoaded = (idx: number): HTMLImageElement | null => {
+      for (let d = 0; d < EXP_FRAME_COUNT; d++) {
+        const a = frames[idx - d];
+        if (a && a.complete && a.naturalWidth > 0) return a;
+        const b = frames[idx + d];
+        if (b && b.complete && b.naturalWidth > 0) return b;
+      }
+      return null;
+    };
+    const drawCover = (img: HTMLImageElement, alpha: number) => {
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      ctx.globalAlpha = 1;
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const path = pathRef.current;
+    const pathLen = path ? path.getTotalLength() : 0;
+    if (path && pathLen) {
+      path.style.strokeDasharray = String(pathLen);
+      path.style.strokeDashoffset = String(pathLen);
+    }
+
     let raf = 0;
-    const tick = () => {
-      const video = videoRef.current;
-      if (video && Number.isFinite(video.duration) && video.duration > 0) {
-        const diff = targetTime.current - video.currentTime;
-        if (Math.abs(diff) > 0.012) {
-          video.currentTime += diff * 0.16;
+    let smoothed = -1;
+    let last = performance.now();
+    let lastActive = -1;
+    // Debug/verification hook: sampled by automated checks.
+    const debug = { progress: 0, frame: 0, loaded: 0 };
+    (window as unknown as { __expFilm?: typeof debug }).__expFilm = debug;
+
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const rect = section.getBoundingClientRect();
+      if (rect.bottom < -window.innerHeight || rect.top > window.innerHeight * 2) return;
+      const travel = Math.max(1, section.offsetHeight - window.innerHeight);
+      const target = Math.min(1, Math.max(0, -rect.top / travel));
+      if (smoothed < 0) smoothed = target;
+      // Time-based exponential smoothing: buttery at any refresh rate.
+      smoothed += (target - smoothed) * (1 - Math.exp(-dt * 6.5));
+      if (Math.abs(target - smoothed) < 0.00005) smoothed = target;
+
+      // --- film frame with crossfade ---
+      const frameFloat = smoothed * (EXP_FRAME_COUNT - 1);
+      const i0 = Math.floor(frameFloat);
+      const frac = frameFloat - i0;
+      const base = nearestLoaded(i0);
+      if (base) {
+        ctx.fillStyle = '#0d0f14';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        drawCover(base, 1);
+        if (frac > 0.02 && i0 + 1 < EXP_FRAME_COUNT) {
+          const next = frames[i0 + 1];
+          if (next && next.complete && next.naturalWidth > 0 && next !== base) {
+            drawCover(next, frac);
+          }
         }
       }
-      raf = requestAnimationFrame(tick);
+      debug.progress = smoothed;
+      debug.frame = frameFloat;
+      debug.loaded = loaded;
+
+      // --- glowing path + travelling dot ---
+      if (path && pathLen) {
+        path.style.strokeDashoffset = String(pathLen * (1 - smoothed));
+        const pt = path.getPointAtLength(smoothed * pathLen);
+        dotRef.current?.setAttribute('cx', String(pt.x));
+        dotRef.current?.setAttribute('cy', String(pt.y));
+        haloRef.current?.setAttribute('cx', String(pt.x));
+        haloRef.current?.setAttribute('cy', String(pt.y));
+      }
+      if (trackRef.current) trackRef.current.style.transform = `scaleX(${smoothed})`;
+
+      // --- roles pass by continuously, alternating sides ---
+      const n = experience.length;
+      panelRefs.current.forEach((panel, i) => {
+        if (!panel) return;
+        const d = smoothed * (n - 1) - i; // 0 = centre stage; first/last fully shown at the ends
+        const ad = Math.abs(d);
+        const opacity = Math.min(1, Math.max(0, 1.3 - ad * 1.6));
+        const side = i % 2 === 1 ? 1 : -1;
+        const x = -side * d * 150;
+        const y = -d * 80;
+        const scale = 1 - Math.min(ad, 1) * 0.045;
+        panel.style.opacity = String(opacity);
+        panel.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        panel.style.filter = ad > 0.28 ? `blur(${Math.min(5, (ad - 0.28) * 9).toFixed(1)}px)` : '';
+        panel.style.visibility = opacity <= 0.01 ? 'hidden' : 'visible';
+        panel.style.pointerEvents = ad < 0.35 ? 'auto' : 'none';
+        panel.style.zIndex = String(10 - Math.round(ad * 10));
+      });
+
+      const nextActive = Math.min(n - 1, Math.max(0, Math.round(smoothed * (n - 1))));
+      if (nextActive !== lastActive) {
+        lastActive = nextActive;
+        setActive(nextActive);
+      }
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    if (!reduce) raf = requestAnimationFrame(tick);
+    else {
+      // Reduced motion: one still frame, panels stacked by CSS.
+      startLoading();
+      const drawStill = () => {
+        const img = nearestLoaded(72);
+        if (img) drawCover(img, 1);
+        else setTimeout(drawStill, 300);
+      };
+      drawStill();
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      window.removeEventListener('resize', resize);
+    };
   }, [reduce]);
 
   const goTo = (i: number) => {
@@ -893,35 +1023,19 @@ function Experience() {
     if (!el) return;
     const top = window.scrollY + el.getBoundingClientRect().top;
     const travel = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + (travel * (i + 0.5)) / experience.length, behavior: reduce ? 'auto' : 'smooth' });
+    window.scrollTo({ top: top + (travel * i) / (experience.length - 1), behavior: reduce ? 'auto' : 'smooth' });
   };
-
-  const job = experience[active] ?? experience[0]!;
 
   return (
     <section
       id="experience"
       ref={ref}
-      className="sw-exp-scroll"
-      style={reduce ? undefined : { height: `calc(100svh + ${experience.length * 55}svh)` }}
+      className={`sw-exp-scroll${reduce ? ' is-reduce' : ''}`}
+      style={reduce ? undefined : { height: `calc(100svh + ${experience.length * 75}svh)` }}
     >
       <div className="sw-exp-sticky">
-        <video
-          ref={videoRef}
-          className="sw-exp-video"
-          src="/videos/experience-walk-world.mp4"
-          poster="/videos/experience-walk-world-poster.jpg"
-          muted
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          onLoadedMetadata={(e) => {
-            const video = e.currentTarget;
-            video.pause();
-            targetTime.current = Math.min(video.duration - 0.05, scrollYProgress.get() * video.duration);
-            video.currentTime = targetTime.current;
-          }}
-        />
+        <img className="sw-exp-video" src="/videos/experience-walk-world-poster.jpg" alt="" aria-hidden="true" />
+        <canvas ref={canvasRef} className="sw-exp-video sw-exp-canvas" aria-hidden="true" />
         <div className="sw-exp-shade" aria-hidden="true" />
 
         {/* Glowing winding path through the world (reference layout):
@@ -931,35 +1045,34 @@ function Experience() {
             className="sw-exp-path-base"
             d="M -60 600 C 90 545, 150 560, 235 548 C 360 530, 430 655, 575 640 C 705 626, 760 500, 900 470 C 1015 445, 1060 530, 1180 560 C 1290 588, 1390 560, 1500 505"
           />
-          <motion.path
+          <path
             ref={pathRef}
             className="sw-exp-path-glow"
             d="M -60 600 C 90 545, 150 560, 235 548 C 360 530, 430 655, 575 640 C 705 626, 760 500, 900 470 C 1015 445, 1060 530, 1180 560 C 1290 588, 1390 560, 1500 505"
-            style={reduce ? { pathLength: 1 } : { pathLength: progress }}
           />
           {[
             { x: 235, y: 548 },
             { x: 575, y: 640 },
             { x: 900, y: 470 },
             { x: 1180, y: 560 },
-          ].slice(0, experience.length).map((n, i) => (
+          ].slice(0, experience.length).map((node, i) => (
             <circle
               key={experience[i]?.id ?? i}
-              cx={n.x}
-              cy={n.y}
+              cx={node.x}
+              cy={node.y}
               r={i === active ? 9 : 6}
               className={`sw-exp-node${i === active ? ' is-on' : i < active ? ' is-past' : ''}`}
             />
           ))}
-          <circle cx={dot.x} cy={dot.y} r="7" className="sw-exp-dot" />
-          <circle cx={dot.x} cy={dot.y} r="18" className="sw-exp-dot-halo" />
+          <circle ref={haloRef} cx="0" cy="600" r="18" className="sw-exp-dot-halo" />
+          <circle ref={dotRef} cx="0" cy="600" r="7" className="sw-exp-dot" />
         </svg>
 
         <div className="sw-exp-head">
           <p className="sw-exp-script">My journey</p>
           <h2>Experience<span>.</span></h2>
           <div className="sw-exp-track" aria-hidden="true">
-            <motion.span className="sw-exp-track-fill" style={reduce ? { scaleX: 1 } : { scaleX: progress }} />
+            <span ref={trackRef} className="sw-exp-track-fill" />
             {experience.map((j, i) => (
               <i key={j.id} className={i <= active ? 'is-on' : ''} style={{ left: `${(i / (experience.length - 1)) * 100}%` }} />
             ))}
@@ -967,24 +1080,29 @@ function Experience() {
           <p className="sw-exp-count">{String(active + 1).padStart(2, '0')} / {String(experience.length).padStart(2, '0')} — keep scrolling, the film walks with you</p>
         </div>
 
-        <div className={`sw-exp-body${active % 2 === 1 ? ' is-right' : ''}`}>
-          {/* Keyed remount + CSS entrance: no exit queue, so fast
-              scrolling can never leave a blank black panel. */}
-          <article key={job.id} className={`sw-exp-panel${active % 2 === 1 ? ' from-right' : ' from-left'}`}>
-            <p className="sw-exp-date">
-              {fmtDate(job.startDate)} — <b className={job.current ? 'now' : ''}>{fmtDate(job.endDate)}</b>
-              <span>{job.location}</span>
-            </p>
-            <h3>{job.position}</h3>
-            <p className="sw-exp-company">{job.company}</p>
-            <p className="sw-exp-desc">{job.description}</p>
-            <ul>
-              {job.achievements.slice(0, 2).map((a) => <li key={a}>{a}</li>)}
-            </ul>
-            <div className="sw-chips">
-              {job.technologies.slice(0, 6).map((t) => <span className="sw-chip" key={t}>{t}</span>)}
-            </div>
-          </article>
+        <div className="sw-exp-body">
+          {experience.map((job, i) => (
+            <article
+              key={job.id}
+              ref={(el) => { panelRefs.current[i] = el; }}
+              className={`sw-exp-panel${i % 2 === 1 ? ' side-right' : ''}`}
+              aria-hidden={!reduce && i !== active}
+            >
+              <p className="sw-exp-date">
+                {fmtDate(job.startDate)} — <b className={job.current ? 'now' : ''}>{fmtDate(job.endDate)}</b>
+                <span>{job.location}</span>
+              </p>
+              <h3>{job.position}</h3>
+              <p className="sw-exp-company">{job.company}</p>
+              <p className="sw-exp-desc">{job.description}</p>
+              <ul>
+                {job.achievements.slice(0, 2).map((a) => <li key={a}>{a}</li>)}
+              </ul>
+              <div className="sw-chips">
+                {job.technologies.slice(0, 6).map((t) => <span className="sw-chip" key={t}>{t}</span>)}
+              </div>
+            </article>
+          ))}
 
           <nav className="sw-exp-steps" aria-label="Experience steps">
             {experience.map((j, i) => (
