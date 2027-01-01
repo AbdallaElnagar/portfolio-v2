@@ -91,21 +91,6 @@ function Parallax({
   );
 }
 
-/* Oversized ghost word drifting sideways behind a section as you scroll. */
-function GhostWord({ word, reverse = false }: { word: string; reverse?: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const x = useTransform(scrollYProgress, [0, 1], reverse ? ['-4%', '6%'] : ['6%', '-4%']);
-  const opacity = useTransform(scrollYProgress, [0, 0.35, 0.7, 1], [0, 1, 1, 0]);
-  if (reduce) return null;
-  return (
-    <div ref={ref} className="sw-ghost" aria-hidden="true">
-      <motion.span style={{ x, opacity }}>{word}</motion.span>
-    </div>
-  );
-}
-
 /* Thin reading-progress bar under the header. */
 function ScrollProgress() {
   const { scrollYProgress } = useScroll();
@@ -595,30 +580,6 @@ function Hero({ started = true }: { started?: boolean }) {
 
 /* ---------------- About / Skills ---------------- */
 
-function SectionHead({
-  eyebrow,
-  title,
-  note,
-}: {
-  eyebrow: string;
-  title: React.ReactNode;
-  note?: string;
-}) {
-  return (
-    <div className="sw-section-head">
-      <Live y={64} scale={0.96} amount={0.35}>
-        <span className="sw-eyebrow">{eyebrow}</span>
-        <h2 className="sw-display">{title}</h2>
-      </Live>
-      {note && (
-        <Live delay={0.12} y={40} x={36} amount={0.35}>
-          <p>{note}</p>
-        </Live>
-      )}
-    </div>
-  );
-}
-
 function About() {
   const { profile } = usePortfolio();
   return (
@@ -708,35 +669,53 @@ function About() {
 
 function Skills() {
   const { skills } = usePortfolio();
+  const notes: Record<string, string> = {
+    Frontend: 'Interfaces people understand at a glance — fast, responsive, alive.',
+    Backend: 'APIs and business logic that stay clean as the product grows.',
+    DevOps: 'Shipping, servers and automation — from commit to production.',
+    Databases: 'Data modeled for real operations, not just demos.',
+  };
   return (
-    <section id="skills" className="sw-section sw-live-section" style={{ paddingTop: 0 }}>
-      <GhostWord word="Skills" reverse />
-      <div className="sw-wrap">
-        <SectionHead
-          eyebrow="Technical Skills"
-          title={
-            <>
-              What I <span className="sw-serif">work</span> with
-            </>
-          }
-          note="A full-stack toolkit — interface, server, data, and the infrastructure that ships it."
-        />
-        <div className="sw-skills">
-          {skills.map((group, i) => (
-            <Live key={group.category} delay={0.04} y={30} x={i % 2 ? 64 : -64} scale={0.985} amount={0.45}>
-              <div className="sw-skill-row">
-                <span className="idx">0{i + 1}</span>
-                <h3>{group.category}</h3>
-                <div className="sw-chips">
-                  {group.skills.map((s) => (
-                    <span className="sw-chip" key={s}>
-                      {s}
-                    </span>
-                  ))}
-                </div>
+    <section id="skills" className="sw-skills2">
+      <div className="sw-skills2-shell">
+        <div className="sw-skills2-panel">
+          <span className="sw-about2-glow" aria-hidden="true" />
+          <span className="sw-about2-grid-lines" aria-hidden="true" />
+          <span className="sw-skills2-ghost" aria-hidden="true">SKILLS</span>
+          <div className="sw-skills2-in">
+            <Live y={44} amount={0.4}>
+              <div className="sw-about2-top">
+                <span className="sw-eyebrow">Technical Skills</span>
+                <span className="sw-about2-badge"><i aria-hidden="true" /> Full-Stack Toolkit</span>
               </div>
             </Live>
-          ))}
+            <div className="sw-skills2-head">
+              <Live y={64} scale={0.97} amount={0.35}>
+                <h2 className="sw-display sw-skills2-title">What I <span className="sw-serif">work</span><br />with<span className="sw-about2-dot">.</span></h2>
+              </Live>
+              <Live delay={0.12} y={40} x={36} amount={0.35}>
+                <p className="sw-skills2-note">A full-stack toolkit — interface, server, data, and the infrastructure that ships it.</p>
+              </Live>
+            </div>
+            <div className="sw-skills2-grid">
+              {skills.map((group, i) => (
+                <Live key={group.category} delay={i * 0.09} y={52} x={i % 2 ? 44 : -44} scale={0.95} amount={0.35}>
+                  <article className="sw-skills2-card">
+                    <div className="sw-skills2-card-top">
+                      <span className="sw-skills2-idx">0{i + 1}</span>
+                      <span className="sw-skills2-count">{group.skills.length} tools</span>
+                    </div>
+                    <h3>{group.category}</h3>
+                    <p>{notes[group.category] ?? 'Tools I use to build and ship real products.'}</p>
+                    <div className="sw-skills2-chips">
+                      {group.skills.map((skill) => <span key={skill}>{skill}</span>)}
+                    </div>
+                    <span className="sw-skills2-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, group.skills.length * 14)}%` }} /></span>
+                  </article>
+                </Live>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
