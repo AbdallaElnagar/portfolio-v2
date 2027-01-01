@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity, useMotionValueEvent } from 'framer-motion';
 import {
   ArrowDown,
   ArrowLeft,
@@ -841,57 +841,87 @@ function fmtDate(d: string | null) {
 }
 
 function Experience() {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.75', 'end 0.45'] });
-  const lineScale = useSpring(scrollYProgress, { stiffness: 90, damping: 26 });
+  const [active, setActive] = useState(0);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.4 });
+
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const next = Math.min(experience.length - 1, Math.max(0, Math.floor(v * experience.length)));
+    setActive((prev) => (prev === next ? prev : next));
+  });
+
+  const goTo = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const top = window.scrollY + el.getBoundingClientRect().top;
+    const travel = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + (travel * (i + 0.5)) / experience.length, behavior: reduce ? 'auto' : 'smooth' });
+  };
+
   return (
-    <section id="experience" className="sw-section sw-live-section" style={{ paddingTop: 0 }}>
-      <GhostWord word="Career" reverse />
-      <div className="sw-wrap">
-        <SectionHead
-          eyebrow="Work Experience"
-          title={
-            <>
-              The <span className="sw-serif">journey</span> so far
-            </>
-          }
-        />
-        <div className="sw-exp" ref={ref}>
-          <motion.span
-            className="sw-exp-progress"
-            style={reduce ? undefined : { scaleY: lineScale }}
-            aria-hidden="true"
-          />
-          {experience.map((job, i) => (
-            <Live key={job.id} y={64} x={i % 2 ? 40 : -40} scale={0.97} amount={0.28}>
-              <article className="sw-exp-row">
-                <div className="sw-exp-when">
-                  {fmtDate(job.startDate)} —{' '}
-                  <span className={job.current ? 'now' : ''}>{fmtDate(job.endDate)}</span>
-                  <br />
-                  {job.location}
-                </div>
-                <div>
-                  <h3>{job.position}</h3>
-                  <p className="sw-exp-co">{job.company}</p>
-                  <p>{job.description}</p>
-                  <ul>
-                    {job.achievements.slice(0, 4).map((a) => (
-                      <li key={a}>{a}</li>
-                    ))}
-                  </ul>
-                  <div className="sw-chips">
-                    {job.technologies.map((t) => (
-                      <span className="sw-chip" key={t}>
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            </Live>
-          ))}
+    <section
+      id="experience"
+      ref={ref}
+      className="sw-exp-scroll"
+      style={reduce ? undefined : { height: `calc(100svh + ${(experience.length - 1) * 72}svh)` }}
+    >
+      <div className="sw-exp-sticky">
+        <div className="sw-exp-sheet">
+          <div className="sw-exp-head">
+            <p className="sw-exp-script">My journey</p>
+            <h2>Experience<span>.</span></h2>
+            <div className="sw-exp-track" aria-hidden="true">
+              <motion.span className="sw-exp-track-fill" style={reduce ? { scaleX: 1 } : { scaleX: progress }} />
+              {experience.map((job, i) => (
+                <i key={job.id} className={i <= active ? 'is-on' : ''} style={{ left: `${(i / (experience.length - 1)) * 100}%` }} />
+              ))}
+            </div>
+            <p className="sw-exp-count">{String(active + 1).padStart(2, '0')} / {String(experience.length).padStart(2, '0')} — scroll</p>
+          </div>
+
+          <div className="sw-exp-list">
+            {experience.map((job, i) => {
+              const open = reduce || i === active;
+              return (
+                <article key={job.id} className={`sw-exp-item${open ? ' is-open' : ''}${i < active ? ' is-past' : ''}`}>
+                  <button type="button" className="sw-exp-row-head" onClick={() => goTo(i)} aria-expanded={open}>
+                    <span className="sw-exp-date">
+                      {fmtDate(job.startDate)} — <b className={job.current ? 'now' : ''}>{fmtDate(job.endDate)}</b>
+                      <small>{job.location}</small>
+                    </span>
+                    <span className="sw-exp-title">
+                      <strong>{job.position}</strong>
+                      <small>{job.company}</small>
+                    </span>
+                    <span className="sw-exp-sign" aria-hidden="true">{open ? '−' : '+'}</span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {open && (
+                      <motion.div
+                        className="sw-exp-body"
+                        initial={reduce ? false : { height: 0, opacity: 0, y: 18 }}
+                        animate={{ height: 'auto', opacity: 1, y: 0 }}
+                        exit={reduce ? undefined : { height: 0, opacity: 0, y: -12 }}
+                        transition={{ duration: 0.55, ease: EASE }}
+                      >
+                        <div className="sw-exp-body-in">
+                          <p>{job.description}</p>
+                          <ul>
+                            {job.achievements.slice(0, 3).map((a) => <li key={a}>{a}</li>)}
+                          </ul>
+                          <div className="sw-chips">
+                            {job.technologies.slice(0, 6).map((t) => <span className="sw-chip" key={t}>{t}</span>)}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
