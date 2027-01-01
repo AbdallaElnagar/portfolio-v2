@@ -758,11 +758,11 @@ function Skills() {
               const isFlipped = flipped === card.key;
               return (
                 <motion.div
-                  key={card.key}
+                  key={`${seed}-${card.key}`}
                   className="sw-skills4-cardwrap"
                   style={{ left: `calc(${left}% + ${jx}px - var(--sw-card-w) / 2)`, top: `calc(${top}% + ${jy}px - var(--sw-card-h) / 2)`, zIndex: isFlipped ? 40 : i + 1 }}
-                  initial={reduce ? false : { opacity: 0, scale: 0.4, rotate: rot * 3 }}
-                  animate={{ opacity: 1, scale: 1, rotate: rot }}
+                  initial={reduce ? false : { opacity: 0, scale: 0.35, rotate: rot * 4, x: (50 - left) * 7, y: (50 - top) * 5 }}
+                  animate={{ opacity: 1, scale: 1, rotate: rot, x: 0, y: 0 }}
                   exit={reduce ? undefined : { opacity: 0, scale: 0.4, rotate: -rot * 2 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 20, delay: Math.min(i * 0.035, 0.6) }}
                   drag={!reduce}
@@ -770,7 +770,7 @@ function Skills() {
                   dragElastic={0.14}
                   dragMomentum={false}
                   whileDrag={{ scale: 1.1, rotate: 0, zIndex: 60, cursor: 'grabbing' }}
-                  whileHover={reduce ? undefined : { scale: 1.06, rotate: rot * 0.35, zIndex: 50 }}
+                  whileHover={reduce ? undefined : { scale: 1.09, rotate: rot * 0.25, y: -10, zIndex: 50 }}
                   onDoubleClick={() => setFlipped(isFlipped ? null : card.key)}
                   role="button"
                   tabIndex={0}
@@ -792,7 +792,7 @@ function Skills() {
                       animate={{ rotateY: isFlipped ? 180 : 0 }}
                       transition={{ type: 'spring', stiffness: 240, damping: 22 }}
                     >
-                      <span className="sw-skills4-face sw-skills4-front">
+                      <span className="sw-skills4-face sw-skills4-front"><span className="sw-skills4-shine" aria-hidden="true" /><span className="sw-skills4-idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                         <span className="sw-skills4-corner">
                           <b>{card.skill.slice(0, 1)}</b>
                           <i aria-hidden="true">{suits[card.category]}</i>
@@ -805,7 +805,7 @@ function Skills() {
                           <i aria-hidden="true">{suits[card.category]}</i>
                         </span>
                       </span>
-                      <span className="sw-skills4-face sw-skills4-back">
+                      <span className="sw-skills4-face sw-skills4-back"><span className="sw-skills4-shine" aria-hidden="true" />
                         <small>{card.category}</small>
                         <b>{card.skill}</b>
                         <p>{notes[card.category] ?? 'Production-proven, shipped with real users.'}</p>
