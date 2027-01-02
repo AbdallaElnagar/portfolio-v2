@@ -970,7 +970,7 @@ function fmtDate(d: string | null) {
 }
 
 const EXP_FRAME_COUNT = 144;
-const expFrameUrl = (i: number) => `/videos/exp-frames/f-${String(i + 1).padStart(3, '0')}.webp`;
+const expFrameUrl = (i: number) => `/videos/exp-frames-blue/f-${String(i + 1).padStart(3, '0')}.webp`;
 
 function Experience() {
   const ref = useRef<HTMLElement>(null);
@@ -983,7 +983,7 @@ function Experience() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
 
-  /* Live film, not a slideshow: the walk is a 144-frame sequence drawn
+  /* Live film, not a slideshow: the blue-world walk (luminous path over dark waves, no city) is a 144-frame sequence drawn
      on canvas every animation frame. Scroll progress is smoothed with
      a time-based lerp and adjacent frames crossfade, so the world
      moves continuously under your finger — no video seeking, no jumps.
@@ -1163,7 +1163,7 @@ function Experience() {
       style={reduce ? undefined : { height: `calc(100svh + ${experience.length * 75}svh)` }}
     >
       <div className="sw-exp-sticky">
-        <img className="sw-exp-video" src="/videos/experience-walk-world-poster.jpg" alt="" aria-hidden="true" />
+        <img className="sw-exp-video" src="/videos/experience-blue-world-poster.jpg" alt="" aria-hidden="true" />
         <canvas ref={canvasRef} className="sw-exp-video sw-exp-canvas" aria-hidden="true" />
         <div className="sw-exp-shade" aria-hidden="true" />
 
