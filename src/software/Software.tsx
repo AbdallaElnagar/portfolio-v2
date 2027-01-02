@@ -1460,11 +1460,12 @@ export function ProjectModal({
       document.body.style.overflow = prev;
     };
   });
-  const views = shown ? [
-    { label: 'Interface', pos: 'center', caption: shown.shortDescription },
-    { label: 'Overview', pos: 'top', caption: shown.longDescription.split('.')[0] + '.' },
-    { label: 'Details', pos: 'bottom', caption: shown.features?.[0] ?? shown.shortDescription },
-  ] : [];
+  const gallery = shown?.images?.length ? shown.images : shown ? [shown.image] : [];
+  const views = shown ? gallery.map((src, i) => ({
+    label: i === 0 ? 'Interface' : i === 1 ? 'Overview' : 'Details',
+    src,
+    caption: i === 0 ? shown.shortDescription : shown.features?.[i - 1] ?? shown.shortDescription,
+  })) : [];
   return (
     <AnimatePresence>
       {shown && (
@@ -1500,7 +1501,7 @@ export function ProjectModal({
                 <div className="sw-open-tabs">
                   {views.map((v, i) => (
                     <button key={v.label} className={view === i ? 'is-active' : ''} onClick={() => setView(i)}>
-                      <img src={shown.image} alt="" style={{ objectPosition: v.pos }} />
+                      <img src={v.src} alt="" />
                       <span>{v.label}</span>
                     </button>
                   ))}
@@ -1512,14 +1513,14 @@ export function ProjectModal({
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.5, ease: EASE }}
                 >
-                  <img src={shown.image} alt={shown.title} style={{ objectPosition: views[view]?.pos }} />
+                  <img src={views[view]?.src ?? shown.image} alt={shown.title} />
                   {shown.badge && <span className="sw-project-badge">{shown.badge}</span>}
                 </motion.figure>
                 <p className="sw-open-caption">{views[view]?.caption}</p>
                 <div className="sw-open-thumbs">
                   {views.map((v, i) => (
                     <button key={v.label} className={view === i ? 'is-active' : ''} onClick={() => setView(i)}>
-                      <img src={shown.image} alt="" style={{ objectPosition: v.pos }} />
+                      <img src={v.src} alt="" />
                       <span>{v.label}</span>
                     </button>
                   ))}
