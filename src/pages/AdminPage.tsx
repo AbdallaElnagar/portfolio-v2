@@ -22,20 +22,12 @@ function Field({ k, name, area, editing, setEditing }: any) {
     </div>
   );
 }
-function TrackField({ editing, setEditing }: any) {
-  return (
-    <div className="ae-field"><label className={label}>Track</label>
-      <select className={input} value={editing.track} onChange={(e) => setEditing({ ...editing, track: e.target.value as Track })}>
-        <option value="software">Software</option><option value="it">IT / Systems</option>
-      </select></div>
-  );
-}
-
 export default function AdminPage() {
   const { reload } = usePortfolio();
   const [user, setUser] = useState<any>(null);
   const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
   const [tab, setTab] = useState<Tab>('projects');
+  const [track, setTrack] = useState<Track>('software');
   const [projects, setProjects] = useState<any[]>([]); const [skills, setSkills] = useState<any[]>([]);
   const [profile, setProfile] = useState<any>(null);
   const [editing, setEditing] = useState<any>(null); // project or skill form object
@@ -142,19 +134,32 @@ export default function AdminPage() {
 
 
   const q = query.trim().toLowerCase();
-  const shownProjects = projects.filter((p) => !q || `${p.title} ${p.category} ${p.track} ${(p.technologies ?? []).join(' ')}`.toLowerCase().includes(q));
-  const shownSkills = skills.filter((s) => !q || `${s.category} ${s.track} ${(s.skills ?? []).join(' ')}`.toLowerCase().includes(q));
+  const trackProjects = projects.filter((p) => p.track === track);
+  const trackSkills = skills.filter((s) => s.track === track);
+  const shownProjects = trackProjects.filter((p) => !q || `${p.title} ${p.category} ${(p.technologies ?? []).join(' ')}`.toLowerCase().includes(q));
+  const shownSkills = trackSkills.filter((s) => !q || `${s.category} ${(s.skills ?? []).join(' ')}`.toLowerCase().includes(q));
   const titles: Record<Tab, string> = { projects: 'Projects', skills: 'Skills', profile: 'Profile' };
+  const trackLabel = track === 'software' ? 'Software' : 'IT / Systems';
+  const switchTrack = (next: Track) => { setTrack(next); setEditing(null); setQuery(''); };
 
   return (
     <div className="ae-admin">
       <div className="ae-shell">
         <aside className="ae-side">
           <div className="ae-brand"><img src="/logo.png" alt="AE" /><div><b>Abdalla Elnagar</b><span>ADMIN DASHBOARD</span></div></div>
+          <div className="ae-track-switch" role="tablist" aria-label="Portfolio section">
+            <button role="tab" aria-selected={track === 'software'} className={track === 'software' ? 'on' : ''} onClick={() => switchTrack('software')}>
+              <b>SW</b><span>Software</span><em>{projects.filter((p) => p.track === 'software').length} projects</em>
+            </button>
+            <button role="tab" aria-selected={track === 'it'} className={track === 'it' ? 'on' : ''} onClick={() => switchTrack('it')}>
+              <b>IT</b><span>IT / Systems</span><em>{projects.filter((p) => p.track === 'it').length} projects</em>
+            </button>
+          </div>
+          <div className="ae-nav-label">{trackLabel} section</div>
           <nav className="ae-nav">
             {(['projects', 'skills', 'profile'] as Tab[]).map((t) => (
               <button key={t} className={tab === t ? 'on' : ''} onClick={() => { setTab(t); setEditing(null); setQuery(''); }}>
-                {titles[t]}<em>{t === 'projects' ? projects.length : t === 'skills' ? skills.length : 'AE'}</em>
+                {titles[t]}<em>{t === 'projects' ? trackProjects.length : t === 'skills' ? trackSkills.length : track === 'software' ? 'SW' : 'IT'}</em>
               </button>
             ))}
           </nav>
@@ -167,9 +172,9 @@ export default function AdminPage() {
         <main className="ae-main">
           <div className="ae-top">
             <div>
-              <div className="ae-eyebrow">Portfolio control</div>
-              <h1>{titles[tab]}<i>.</i></h1>
-              <p className="ae-sub">{tab === 'projects' ? 'Add, edit and publish the work shown on your portfolio.' : tab === 'skills' ? 'Manage the skill groups shown in the Software and IT sections.' : 'Your name, roles, links and bio across the site.'}</p>
+              <div className="ae-eyebrow">{trackLabel} · Portfolio control</div>
+              <h1>{track === 'software' ? 'Software' : 'IT'} {titles[tab]}<i>.</i></h1>
+              <p className="ae-sub">{tab === 'projects' ? `Only ${trackLabel} projects are shown here. New projects are created in this section.` : tab === 'skills' ? `Only ${trackLabel} skill groups are shown here.` : `Edit the ${trackLabel} profile fields. Name and contact details are shared across both sections.`}</p>
             </div>
             <div className="ae-actions">
               <button className={ghost} onClick={seed} disabled={busy}>Import local data</button>
@@ -179,18 +184,18 @@ export default function AdminPage() {
           </div>
 
           <div className="ae-stats">
-            <div className="ae-stat"><b>{projects.length}</b><span>Projects</span></div>
-            <div className="ae-stat"><b>{projects.filter((p) => p.published).length}</b><span>Published</span></div>
-            <div className="ae-stat"><b>{skills.length}</b><span>Skill groups</span></div>
-            <div className="ae-stat"><b>{projects.filter((p) => p.track === 'it').length}</b><span>IT projects</span></div>
+            <div className="ae-stat"><b>{trackProjects.length}</b><span>{trackLabel} projects</span></div>
+            <div className="ae-stat"><b>{trackProjects.filter((p) => p.published).length}</b><span>Published</span></div>
+            <div className="ae-stat"><b>{trackSkills.length}</b><span>{trackLabel} skill groups</span></div>
+            <div className="ae-stat"><b>{track === 'software' ? 'SW' : 'IT'}</b><span>Active section</span></div>
           </div>
 
           {tab === 'projects' && !editing && (
             <section className="ae-panel">
               <div className="ae-panel-head">
-                <h2>All projects</h2>
-                <input className="ae-search" placeholder="Search projects…" value={query} onChange={(e) => setQuery(e.target.value)} />
-                <button className={btn} onClick={() => setEditing({ track: 'software', title: '', category: 'Full Stack', featured: false, published: true, sort_order: projects.length, imagesText: '', techText: '', featuresText: '', challengesText: '', solutionsText: '' })}>+ New project</button>
+                <h2>{trackLabel} projects</h2>
+                <input className="ae-search" placeholder={`Search ${trackLabel} projects…`} value={query} onChange={(e) => setQuery(e.target.value)} />
+                <button className={btn} onClick={() => setEditing({ track, title: '', category: 'Full Stack', featured: false, published: true, sort_order: trackProjects.length, imagesText: '', techText: '', featuresText: '', challengesText: '', solutionsText: '' })}>+ New {trackLabel} project</button>
               </div>
               {shownProjects.length ? (
                 <div className="ae-grid">
@@ -200,7 +205,7 @@ export default function AdminPage() {
                       <div className="ae-card-body">
                         <span className={`ae-badge${p.published ? '' : ' draft'}`}>{p.published ? 'Published' : 'Draft'}{p.featured ? ' · Featured' : ''}</span>
                         <h3>{p.title}</h3>
-                        <div className="ae-meta">{p.track} · {p.category}</div>
+                        <div className="ae-meta">{trackLabel} · {p.category}</div>
                         {p.short_description && <p className="ae-desc">{p.short_description}</p>}
                         {!!(p.technologies ?? []).length && <div className="ae-tags">{p.technologies.slice(0, 5).map((t: string) => <span key={t}>{t}</span>)}</div>}
                         <div className="ae-card-foot">
@@ -211,16 +216,16 @@ export default function AdminPage() {
                     </article>
                   ))}
                 </div>
-              ) : <div className="ae-empty">{projects.length ? 'No projects match your search.' : 'No projects yet — use “Import local data” or add your first project.'}</div>}
+              ) : <div className="ae-empty">{trackProjects.length ? 'No projects match your search.' : `No ${trackLabel} projects yet — add your first one in this section.`}</div>}
             </section>
           )}
 
           {tab === 'projects' && editing && (
             <section className="ae-panel">
-              <div className="ae-panel-head"><h2>{editing.id ? 'Edit project' : 'New project'}</h2></div>
+              <div className="ae-panel-head"><h2>{editing.id ? 'Edit' : 'New'} {editing.track === 'it' ? 'IT / Systems' : 'Software'} project</h2></div>
               <form onSubmit={saveProject} className="ae-form">
                 <div className="ae-section-title">Basics</div>
-                <TrackField editing={editing} setEditing={setEditing} /><Field editing={editing} setEditing={setEditing} k="title" name="Title" /><Field editing={editing} setEditing={setEditing} k="category" name="Category" /><Field editing={editing} setEditing={setEditing} k="badge" name="Badge (optional)" />
+                <div className="ae-field"><label className={label}>Section</label><div className="ae-track-lock">{editing.track === 'it' ? 'IT / Systems' : 'Software'}</div></div><Field editing={editing} setEditing={setEditing} k="title" name="Title" /><Field editing={editing} setEditing={setEditing} k="category" name="Category" /><Field editing={editing} setEditing={setEditing} k="badge" name="Badge (optional)" />
                 <Field editing={editing} setEditing={setEditing} k="image" name="Cover image URL / path" /><Field editing={editing} setEditing={setEditing} k="sort_order" name="Sort order" />
                 <div className="ae-field wide"><Field editing={editing} setEditing={setEditing} k="short_description" name="Short description" area /></div>
                 <div className="ae-field wide"><Field editing={editing} setEditing={setEditing} k="long_description" name="Long description" area /></div>
@@ -242,15 +247,15 @@ export default function AdminPage() {
           {tab === 'skills' && !editing && (
             <section className="ae-panel">
               <div className="ae-panel-head">
-                <h2>Skill groups</h2>
-                <input className="ae-search" placeholder="Search skills…" value={query} onChange={(e) => setQuery(e.target.value)} />
-                <button className={btn} onClick={() => setEditing({ track: 'software', category: '', skillsText: '', sort_order: skills.length })}>+ New skill group</button>
+                <h2>{trackLabel} skill groups</h2>
+                <input className="ae-search" placeholder={`Search ${trackLabel} skills…`} value={query} onChange={(e) => setQuery(e.target.value)} />
+                <button className={btn} onClick={() => setEditing({ track, category: '', skillsText: '', sort_order: trackSkills.length })}>+ New {trackLabel} skill group</button>
               </div>
               {shownSkills.length ? (
                 <div className="ae-grid">
                   {shownSkills.map((s) => (
                     <article key={s.id} className="ae-card"><div className="ae-card-body">
-                      <div className="ae-meta">{s.track}</div>
+                      <div className="ae-meta">{trackLabel}</div>
                       <h3>{s.category}</h3>
                       <div className="ae-tags">{(s.skills ?? []).map((t: string) => <span key={t}>{t}</span>)}</div>
                       <div className="ae-card-foot">
@@ -260,15 +265,15 @@ export default function AdminPage() {
                     </div></article>
                   ))}
                 </div>
-              ) : <div className="ae-empty">{skills.length ? 'No skill groups match your search.' : 'No skill groups yet — add your first one.'}</div>}
+              ) : <div className="ae-empty">{trackSkills.length ? 'No skill groups match your search.' : `No ${trackLabel} skill groups yet — add your first one.`}</div>}
             </section>
           )}
 
           {tab === 'skills' && editing && (
             <section className="ae-panel">
-              <div className="ae-panel-head"><h2>{editing.id ? 'Edit skill group' : 'New skill group'}</h2></div>
+              <div className="ae-panel-head"><h2>{editing.id ? 'Edit' : 'New'} {editing.track === 'it' ? 'IT / Systems' : 'Software'} skill group</h2></div>
               <form onSubmit={saveSkill} className="ae-form">
-                <TrackField editing={editing} setEditing={setEditing} /><Field editing={editing} setEditing={setEditing} k="category" name="Category" /><Field editing={editing} setEditing={setEditing} k="sort_order" name="Sort order" />
+                <div className="ae-field"><label className={label}>Section</label><div className="ae-track-lock">{editing.track === 'it' ? 'IT / Systems' : 'Software'}</div></div><Field editing={editing} setEditing={setEditing} k="category" name="Category" /><Field editing={editing} setEditing={setEditing} k="sort_order" name="Sort order" />
                 <div className="ae-field wide"><Field editing={editing} setEditing={setEditing} k="skillsText" name="Skills (comma separated)" area /></div>
                 <div className="ae-form-foot"><button className={btn} disabled={busy}>{busy ? 'Saving…' : 'Save skills'}</button>
                   <button type="button" className={ghost} onClick={() => setEditing(null)}>Cancel</button></div>
@@ -278,17 +283,28 @@ export default function AdminPage() {
 
           {tab === 'profile' && profile && (
             <section className="ae-panel">
-              <div className="ae-panel-head"><h2>Public profile</h2></div>
+              <div className="ae-panel-head"><h2>{trackLabel} profile</h2><span className="ae-track-pill">{track === 'software' ? 'SW' : 'IT'}</span></div>
               <form onSubmit={saveProfile} className="ae-form">
-                {([['name', 'Name'], ['role', 'Software role'], ['it_role', 'IT role'], ['location', 'Location'], ['email', 'Email'], ['phone', 'Phone'], ['github', 'GitHub'], ['linkedin', 'LinkedIn'], ['twitter', 'Twitter / X'], ['resume', 'Resume path']] as const).map(([k, name]) => (
+                <div className="ae-section-title">{trackLabel} identity</div>
+                {(track === 'software'
+                  ? ([['name', 'Name (shared)'], ['role', 'Software role'], ['location', 'Location (shared)']] as const)
+                  : ([['name', 'Name (shared)'], ['it_role', 'IT role'], ['location', 'Location (shared)']] as const)
+                ).map(([k, name]) => (
                   <div key={k} className="ae-field"><label className={label}>{name}</label>
                     <input className={input} value={profile[k] ?? ''} onChange={(e) => setProfile({ ...profile, [k]: e.target.value })} /></div>
                 ))}
-                <div className="ae-field wide"><label className={label}>Tagline</label>
-                  <textarea className={input} rows={2} value={profile.tagline ?? ''} onChange={(e) => setProfile({ ...profile, tagline: e.target.value })} /></div>
-                <div className="ae-field wide"><label className={label}>Bio</label>
-                  <textarea className={input} rows={5} value={profile.bio ?? ''} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} /></div>
-                <div className="ae-form-foot"><button className={btn} disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button></div>
+                {track === 'software' && (<>
+                  <div className="ae-field wide"><label className={label}>Software tagline</label>
+                    <textarea className={input} rows={2} value={profile.tagline ?? ''} onChange={(e) => setProfile({ ...profile, tagline: e.target.value })} /></div>
+                  <div className="ae-field wide"><label className={label}>Software bio</label>
+                    <textarea className={input} rows={5} value={profile.bio ?? ''} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} /></div>
+                </>)}
+                <div className="ae-section-title">Shared contact & links</div>
+                {([['email', 'Email'], ['phone', 'Phone'], ['github', 'GitHub'], ['linkedin', 'LinkedIn'], ['twitter', 'Twitter / X'], ['resume', 'Resume path']] as const).map(([k, name]) => (
+                  <div key={k} className="ae-field"><label className={label}>{name}</label>
+                    <input className={input} value={profile[k] ?? ''} onChange={(e) => setProfile({ ...profile, [k]: e.target.value })} /></div>
+                ))}
+                <div className="ae-form-foot"><button className={btn} disabled={busy}>{busy ? 'Saving…' : `Save ${trackLabel} profile`}</button></div>
               </form>
             </section>
           )}
