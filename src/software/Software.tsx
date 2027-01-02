@@ -1315,12 +1315,7 @@ function Contact() {
 
   return (
     <section id="contact" className="sw-contact">
-      <div className="sw-contact-shell">
-       <div className="sw-contact-panel">
-        <div className="sw-contact-glow" aria-hidden="true" />
-        <div className="sw-contact-grid-lines" aria-hidden="true" />
-        <div className="sw-contact-ghost" aria-hidden="true">TALK</div>
-        <div className="sw-contact-in">
+      <div className="sw-wrap">
         <Reveal>
           <span className="sw-eyebrow">Contact Me</span>
           <h2 className="sw-display">
@@ -1392,8 +1387,6 @@ function Contact() {
             </form>
           </Reveal>
         </div>
-        </div>
-       </div>
       </div>
     </section>
   );
