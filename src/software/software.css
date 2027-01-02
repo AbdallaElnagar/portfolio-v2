@@ -948,7 +948,7 @@ html.sw-mode, html.sw-mode body { background-color: #f3f0e9; }
 @keyframes sw-about3-spin{to{transform:rotate(360deg)}}
 .sw-about3-photo figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;font-weight:850;font-size:1.05rem}
 .sw-about3-photo figcaption i{font-style:normal;background:var(--blue);color:#fff;border-radius:999px;padding:.3rem .7rem;font-size:.62rem;letter-spacing:.16em}
-.sw-about3-stamp{position:absolute;right:-1.4rem;top:42%;transform:rotate(90deg);transform-origin:center;background:#0d0f14;color:#7db4ff;padding:.45rem .9rem;border-radius:999px;font-size:.62rem;font-weight:800;letter-spacing:.22em;white-space:nowrap}
+.sw-about3-stamp{position:absolute;right:-6.75rem;top:42%;transform:rotate(90deg);transform-origin:center;background:#0d0f14;color:#7db4ff;padding:.45rem .9rem;border-radius:999px;font-size:.62rem;font-weight:800;letter-spacing:.22em;white-space:nowrap}
 .sw-about3-title{font-size:clamp(2.6rem,5.4vw,4.6rem);margin:0 0 1.5rem}
 .sw-about3-title .sw-serif{color:var(--blue)}
 .sw-about3-dot{color:var(--blue)}
