@@ -576,7 +576,14 @@
 }
 
 /* ---------- Contact ---------- */
-.sw-contact { background: #0d0f14; color: var(--cream); padding: 7.5rem 0 0; overflow: hidden; }
+.sw-contact {
+  /* Same blue glow as the Home hero panel (.sw-hero-glow), old design untouched. */
+  background:
+    radial-gradient(circle at 18% 12%, rgba(29,79,224,0.42), transparent 42%),
+    radial-gradient(circle at 88% 88%, rgba(126,162,255,0.22), transparent 45%),
+    #0d0f14;
+  color: var(--cream); padding: 7.5rem 0 0; overflow: hidden;
+}
 .sw-contact h2 { font-size: clamp(3.4rem, 10vw, 9rem); margin: 1rem 0 0; }
 .sw-contact .sw-eyebrow { color: #7db4ff; }
 .sw-contact h2 .sw-serif { color: #7db4ff; }
