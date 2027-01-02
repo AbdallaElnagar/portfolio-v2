@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
@@ -16,20 +16,27 @@ import ErrorBoundary from './components/common/ErrorBoundary';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { useEffect } from 'react';
 
-// Premium custom double ring spinner loader
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-black">
-    <div className="flex flex-col items-center gap-4">
-      <div className="relative w-16 h-16">
-        <div className="absolute inset-0 border-4 border-primary/20 rounded-full"></div>
-        <div className="absolute inset-0 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-        <div className="absolute inset-2 border-4 border-secondary/20 rounded-full"></div>
-        <div className="absolute inset-2 border-4 border-secondary border-b-transparent rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1s' }}></div>
+// Blue AE loader matching the current site identity (replaces old black spinner)
+const PageLoader = () => {
+  const [skipped, setSkipped] = useState(false);
+  if (skipped) return <div className="min-h-screen" style={{background:'radial-gradient(circle at 20% 15%, rgba(29,79,224,.42), transparent 45%), #0d0f14'}} aria-hidden="true" />;
+  return (
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden" role="status" aria-label="Loading" onClick={() => setSkipped(true)}
+      style={{background:'radial-gradient(circle at 18% 12%, rgba(29,79,224,.48), transparent 46%), radial-gradient(circle at 85% 88%, rgba(125,180,255,.22), transparent 42%), #0d0f14', color:'#f7f4ec', cursor:'pointer'}}>
+      <div className="absolute inset-0 opacity-[.14]" style={{backgroundImage:'linear-gradient(rgba(125,180,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(125,180,255,.5) 1px, transparent 1px)', backgroundSize:'72px 72px'}} />
+      <div className="relative flex flex-col items-center gap-5 px-6 text-center">
+        <img src="/logo.png" alt="AE" className="h-20 w-auto animate-pulse" style={{filter:'brightness(1.9) drop-shadow(0 18px 44px rgba(29,79,224,.65))'}} />
+        <div style={{fontFamily:'Archivo, sans-serif', fontWeight:850, letterSpacing:'-.02em', fontSize:'clamp(1.6rem,5vw,2.8rem)', lineHeight:1}}>ABDALLA <span style={{color:'#7db4ff'}}>ELNAGAR</span></div>
+        <div className="w-56 h-1 rounded-full overflow-hidden" style={{background:'rgba(247,244,236,.16)'}}>
+          <div className="h-full rounded-full" style={{width:'55%', background:'linear-gradient(90deg,#1d4fe0,#7db4ff)', animation:'ae-load 1.1s ease-in-out infinite alternate'}} />
+        </div>
+        <span className="text-xs font-bold tracking-[.34em]" style={{color:'rgba(247,244,236,.72)'}}>BUILD · SOLVE · SCALE</span>
+        <button type="button" onClick={(e)=>{e.stopPropagation(); setSkipped(true);}} className="mt-1 px-4 py-2 rounded-full text-sm font-bold" style={{border:'1px solid rgba(247,244,236,.4)', background:'rgba(13,15,20,.35)'}}>Skip</button>
       </div>
-      <span className="text-gray-400 text-sm font-medium tracking-widest animate-pulse">LOADING</span>
+      <style>{`@keyframes ae-load{from{transform:translateX(-70%)}to{transform:translateX(150%)}} @media (prefers-reduced-motion: reduce){*{animation:none!important}}`}</style>
     </div>
-  </div>
-);
+  );
+};
 
 function Shell() {
   const { track } = usePortfolio();
