@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { supabase, isSupabaseConfigured, projectToRow, fallbackProjects, fallbackSkills, fallbackProfile, Track } from '../lib/supabase';
 import { usePortfolio } from '../context/PortfolioContext';
+import './admin.css';
 
-const input = 'w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-cyan-400/60';
-const label = 'block text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-1';
-const btn = 'px-4 py-2 rounded-lg text-xs font-black uppercase tracking-widest bg-cyan-400 text-black hover:bg-cyan-300 disabled:opacity-50';
-const ghost = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-white/15 text-gray-300 hover:text-white';
+const input = 'ae-input';
+const label = 'ae-label';
+const btn = 'ae-btn';
+const ghost = 'ae-ghost';
 const lines = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean);
 const csv = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
 
@@ -14,7 +15,7 @@ type Tab = 'projects' | 'skills' | 'profile';
 
 function Field({ k, name, area, editing, setEditing }: any) {
   return (
-    <div><label className={label}>{name}</label>
+    <div className="ae-field"><label className={label}>{name}</label>
       {area
         ? <textarea className={input} rows={4} value={editing[k] ?? ''} onChange={(e) => setEditing({ ...editing, [k]: e.target.value })} />
         : <input className={input} value={editing[k] ?? ''} onChange={(e) => setEditing({ ...editing, [k]: e.target.value })} />}
@@ -23,7 +24,7 @@ function Field({ k, name, area, editing, setEditing }: any) {
 }
 function TrackField({ editing, setEditing }: any) {
   return (
-    <div><label className={label}>Track</label>
+    <div className="ae-field"><label className={label}>Track</label>
       <select className={input} value={editing.track} onChange={(e) => setEditing({ ...editing, track: e.target.value as Track })}>
         <option value="software">Software</option><option value="it">IT / Systems</option>
       </select></div>
@@ -39,6 +40,7 @@ export default function AdminPage() {
   const [profile, setProfile] = useState<any>(null);
   const [editing, setEditing] = useState<any>(null); // project or skill form object
   const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     if (!supabase) return;
@@ -60,9 +62,10 @@ export default function AdminPage() {
   useEffect(() => { if (user) load(); }, [user]);
 
   if (!isSupabaseConfigured) return (
-    <div className="min-h-screen flex items-center justify-center px-6 text-center">
-      <p className="text-gray-300 max-w-md">Supabase is not configured yet. Add <code className="text-cyan-400">VITE_SUPABASE_URL</code> and <code className="text-cyan-400">VITE_SUPABASE_ANON_KEY</code> to your environment, then redeploy.</p>
-    </div>
+    <div className="ae-admin ae-login"><div className="ae-login-card">
+      <img src="/logo.png" alt="AE" /><h1>Admin setup</h1>
+      <p>Supabase is not configured yet. Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to your environment, then redeploy.</p>
+    </div></div>
   );
 
   const login = async (e: any) => {
@@ -73,16 +76,19 @@ export default function AdminPage() {
   };
 
   if (!user) return (
-    <div className="min-h-screen flex items-center justify-center px-6">
-      <form onSubmit={login} className="w-full max-w-sm bg-black/60 border border-white/10 rounded-2xl p-8 backdrop-blur-xl">
-        <h1 className="text-2xl font-black text-white mb-1">AE <span className="text-cyan-400">Admin</span></h1>
-        <p className="text-gray-400 text-sm mb-6">Sign in to manage your portfolio.</p>
-        <label className={label}>Email</label>
-        <input className={input} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <label className={`${label} mt-4`}>Password</label>
-        <input className={input} type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button className={`${btn} w-full mt-6`} disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-      </form>
+    <div className="ae-admin ae-login">
+      <div className="ae-login-card">
+        <img src="/logo.png" alt="AE" />
+        <h1>Welcome back</h1>
+        <p>Sign in to manage your portfolio — projects, skills and profile.</p>
+        <form onSubmit={login}>
+          <div className="ae-field"><label className={label}>Email</label>
+          <input className={input} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+          <div className="ae-field"><label className={label}>Password</label>
+          <input className={input} type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+          <button className={btn} disabled={busy}>{busy ? 'Signing in…' : 'Sign in to dashboard'}</button>
+        </form>
+      </div>
     </div>
   );
 
@@ -135,101 +141,159 @@ export default function AdminPage() {
   };
 
 
+  const q = query.trim().toLowerCase();
+  const shownProjects = projects.filter((p) => !q || `${p.title} ${p.category} ${p.track} ${(p.technologies ?? []).join(' ')}`.toLowerCase().includes(q));
+  const shownSkills = skills.filter((s) => !q || `${s.category} ${s.track} ${(s.skills ?? []).join(' ')}`.toLowerCase().includes(q));
+  const titles: Record<Tab, string> = { projects: 'Projects', skills: 'Skills', profile: 'Profile' };
+
   return (
-    <div className="min-h-screen px-4 sm:px-8 py-10 max-w-5xl mx-auto relative z-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-        <h1 className="text-3xl font-black text-white">AE <span className="text-cyan-400">Admin</span></h1>
-        <div className="flex gap-2">
-          <button className={ghost} onClick={seed} disabled={busy}>Import local data</button>
-          <a className={ghost} href="/">View site</a>
-          <button className={ghost} onClick={() => supabase!.auth.signOut()}>Sign out</button>
-        </div>
-      </div>
-
-      <div className="flex gap-2 mb-8">
-        {(['projects', 'skills', 'profile'] as Tab[]).map((t) => (
-          <button key={t} onClick={() => { setTab(t); setEditing(null); }}
-            className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest ${tab === t ? 'bg-cyan-400 text-black' : 'border border-white/15 text-gray-300'}`}>{t}</button>
-        ))}
-      </div>
-
-      {tab === 'projects' && !editing && (
-        <div>
-          <button className={btn} onClick={() => setEditing({ track: 'software', title: '', category: 'Full Stack', featured: false, published: true, sort_order: projects.length, imagesText: '', techText: '', featuresText: '', challengesText: '', solutionsText: '' })}>+ New project</button>
-          <div className="mt-6 space-y-3">
-            {projects.map((p) => (
-              <div key={p.id} className="flex items-center justify-between gap-4 bg-white/5 border border-white/10 rounded-xl px-4 py-3">
-                <div><p className="text-white font-bold">{p.title}</p>
-                  <p className="text-xs text-gray-400 uppercase tracking-widest">{p.track} · {p.category}{p.published ? '' : ' · draft'}</p></div>
-                <div className="flex gap-2 shrink-0">
-                  <button className={ghost} onClick={() => setEditing({ ...p, imagesText: (p.images ?? []).join('\n'), techText: (p.technologies ?? []).join(', '), featuresText: (p.features ?? []).join('\n'), challengesText: (p.challenges ?? []).join('\n'), solutionsText: (p.solutions ?? []).join('\n') })}>Edit</button>
-                  <button className={ghost} onClick={() => remove('projects', p.id)}>Delete</button>
-                </div>
-              </div>
+    <div className="ae-admin">
+      <div className="ae-shell">
+        <aside className="ae-side">
+          <div className="ae-brand"><img src="/logo.png" alt="AE" /><div><b>Abdalla Elnagar</b><span>ADMIN DASHBOARD</span></div></div>
+          <nav className="ae-nav">
+            {(['projects', 'skills', 'profile'] as Tab[]).map((t) => (
+              <button key={t} className={tab === t ? 'on' : ''} onClick={() => { setTab(t); setEditing(null); setQuery(''); }}>
+                {titles[t]}<em>{t === 'projects' ? projects.length : t === 'skills' ? skills.length : 'AE'}</em>
+              </button>
             ))}
-            {!projects.length && <p className="text-gray-400">No projects yet — use “Import local data” or add one.</p>}
+          </nav>
+          <div className="ae-side-foot">
+            <span>{user?.email}</span>
+            <span>Build · Solve · Scale</span>
           </div>
-        </div>
-      )}
+        </aside>
 
-      {tab === 'projects' && editing && (
-        <form onSubmit={saveProject} className="grid sm:grid-cols-2 gap-4 bg-black/50 border border-white/10 rounded-2xl p-6">
-          <TrackField editing={editing} setEditing={setEditing} /><Field editing={editing} setEditing={setEditing} k="title" name="Title" /><Field editing={editing} setEditing={setEditing} k="category" name="Category" /><Field editing={editing} setEditing={setEditing} k="badge" name="Badge (optional)" />
-          <Field editing={editing} setEditing={setEditing} k="image" name="Cover image URL / path" /><Field editing={editing} setEditing={setEditing} k="sort_order" name="Sort order" />
-          <div className="sm:col-span-2"><Field editing={editing} setEditing={setEditing} k="short_description" name="Short description" area /></div>
-          <div className="sm:col-span-2"><Field editing={editing} setEditing={setEditing} k="long_description" name="Long description" area /></div>
-          <Field editing={editing} setEditing={setEditing} k="live_demo" name="Live demo URL" /><Field editing={editing} setEditing={setEditing} k="github" name="GitHub URL" />
-          <Field editing={editing} setEditing={setEditing} k="frontend_repo" name="Frontend repo" /><Field editing={editing} setEditing={setEditing} k="backend_repo" name="Backend repo" />
-          <div className="sm:col-span-2"><Field editing={editing} setEditing={setEditing} k="techText" name="Technologies (comma separated)" /></div>
-          <Field editing={editing} setEditing={setEditing} k="imagesText" name="Gallery images (one per line)" area /><Field editing={editing} setEditing={setEditing} k="featuresText" name="Features (one per line)" area />
-          <Field editing={editing} setEditing={setEditing} k="challengesText" name="Challenges (one per line)" area /><Field editing={editing} setEditing={setEditing} k="solutionsText" name="Solutions (one per line)" area />
-          <label className="flex items-center gap-2 text-sm text-gray-300"><input type="checkbox" checked={!!editing.featured} onChange={(e) => setEditing({ ...editing, featured: e.target.checked })} /> Featured</label>
-          <label className="flex items-center gap-2 text-sm text-gray-300"><input type="checkbox" checked={!!editing.published} onChange={(e) => setEditing({ ...editing, published: e.target.checked })} /> Published</label>
-          <div className="sm:col-span-2 flex gap-2"><button className={btn} disabled={busy}>Save project</button>
-            <button type="button" className={ghost} onClick={() => setEditing(null)}>Cancel</button></div>
-        </form>
-      )}
+        <main className="ae-main">
+          <div className="ae-top">
+            <div>
+              <div className="ae-eyebrow">Portfolio control</div>
+              <h1>{titles[tab]}<i>.</i></h1>
+              <p className="ae-sub">{tab === 'projects' ? 'Add, edit and publish the work shown on your portfolio.' : tab === 'skills' ? 'Manage the skill groups shown in the Software and IT sections.' : 'Your name, roles, links and bio across the site.'}</p>
+            </div>
+            <div className="ae-actions">
+              <button className={ghost} onClick={seed} disabled={busy}>Import local data</button>
+              <a className={ghost} href="/">View site ↗</a>
+              <button className={`${ghost} ae-danger`} onClick={() => supabase!.auth.signOut()}>Sign out</button>
+            </div>
+          </div>
 
-      {tab === 'skills' && !editing && (
-        <div>
-          <button className={btn} onClick={() => setEditing({ track: 'software', category: '', skillsText: '', sort_order: skills.length })}>+ New skill group</button>
-          <div className="mt-6 space-y-3">
-            {skills.map((s) => (
-              <div key={s.id} className="flex items-center justify-between gap-4 bg-white/5 border border-white/10 rounded-xl px-4 py-3">
-                <div><p className="text-white font-bold">{s.category}</p>
-                  <p className="text-xs text-gray-400">{s.track} · {(s.skills ?? []).join(', ')}</p></div>
-                <div className="flex gap-2 shrink-0">
-                  <button className={ghost} onClick={() => setEditing({ ...s, skillsText: (s.skills ?? []).join(', ') })}>Edit</button>
-                  <button className={ghost} onClick={() => remove('skills', s.id)}>Delete</button>
-                </div>
+          <div className="ae-stats">
+            <div className="ae-stat"><b>{projects.length}</b><span>Projects</span></div>
+            <div className="ae-stat"><b>{projects.filter((p) => p.published).length}</b><span>Published</span></div>
+            <div className="ae-stat"><b>{skills.length}</b><span>Skill groups</span></div>
+            <div className="ae-stat"><b>{projects.filter((p) => p.track === 'it').length}</b><span>IT projects</span></div>
+          </div>
+
+          {tab === 'projects' && !editing && (
+            <section className="ae-panel">
+              <div className="ae-panel-head">
+                <h2>All projects</h2>
+                <input className="ae-search" placeholder="Search projects…" value={query} onChange={(e) => setQuery(e.target.value)} />
+                <button className={btn} onClick={() => setEditing({ track: 'software', title: '', category: 'Full Stack', featured: false, published: true, sort_order: projects.length, imagesText: '', techText: '', featuresText: '', challengesText: '', solutionsText: '' })}>+ New project</button>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
+              {shownProjects.length ? (
+                <div className="ae-grid">
+                  {shownProjects.map((p) => (
+                    <article key={p.id} className="ae-card">
+                      {p.image && <img src={p.image} alt="" loading="lazy" />}
+                      <div className="ae-card-body">
+                        <span className={`ae-badge${p.published ? '' : ' draft'}`}>{p.published ? 'Published' : 'Draft'}{p.featured ? ' · Featured' : ''}</span>
+                        <h3>{p.title}</h3>
+                        <div className="ae-meta">{p.track} · {p.category}</div>
+                        {p.short_description && <p className="ae-desc">{p.short_description}</p>}
+                        {!!(p.technologies ?? []).length && <div className="ae-tags">{p.technologies.slice(0, 5).map((t: string) => <span key={t}>{t}</span>)}</div>}
+                        <div className="ae-card-foot">
+                          <button className={btn} onClick={() => setEditing({ ...p, imagesText: (p.images ?? []).join('\n'), techText: (p.technologies ?? []).join(', '), featuresText: (p.features ?? []).join('\n'), challengesText: (p.challenges ?? []).join('\n'), solutionsText: (p.solutions ?? []).join('\n') })}>Edit</button>
+                          <button className={`${ghost} ae-danger`} onClick={() => remove('projects', p.id)}>Delete</button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : <div className="ae-empty">{projects.length ? 'No projects match your search.' : 'No projects yet — use “Import local data” or add your first project.'}</div>}
+            </section>
+          )}
 
-      {tab === 'skills' && editing && (
-        <form onSubmit={saveSkill} className="grid sm:grid-cols-2 gap-4 bg-black/50 border border-white/10 rounded-2xl p-6">
-          <TrackField editing={editing} setEditing={setEditing} /><Field editing={editing} setEditing={setEditing} k="category" name="Category" /><Field editing={editing} setEditing={setEditing} k="sort_order" name="Sort order" />
-          <div className="sm:col-span-2"><Field editing={editing} setEditing={setEditing} k="skillsText" name="Skills (comma separated)" area /></div>
-          <div className="sm:col-span-2 flex gap-2"><button className={btn} disabled={busy}>Save skills</button>
-            <button type="button" className={ghost} onClick={() => setEditing(null)}>Cancel</button></div>
-        </form>
-      )}
+          {tab === 'projects' && editing && (
+            <section className="ae-panel">
+              <div className="ae-panel-head"><h2>{editing.id ? 'Edit project' : 'New project'}</h2></div>
+              <form onSubmit={saveProject} className="ae-form">
+                <div className="ae-section-title">Basics</div>
+                <TrackField editing={editing} setEditing={setEditing} /><Field editing={editing} setEditing={setEditing} k="title" name="Title" /><Field editing={editing} setEditing={setEditing} k="category" name="Category" /><Field editing={editing} setEditing={setEditing} k="badge" name="Badge (optional)" />
+                <Field editing={editing} setEditing={setEditing} k="image" name="Cover image URL / path" /><Field editing={editing} setEditing={setEditing} k="sort_order" name="Sort order" />
+                <div className="ae-field wide"><Field editing={editing} setEditing={setEditing} k="short_description" name="Short description" area /></div>
+                <div className="ae-field wide"><Field editing={editing} setEditing={setEditing} k="long_description" name="Long description" area /></div>
+                <div className="ae-section-title">Links</div>
+                <Field editing={editing} setEditing={setEditing} k="live_demo" name="Live demo URL" /><Field editing={editing} setEditing={setEditing} k="github" name="GitHub URL" />
+                <Field editing={editing} setEditing={setEditing} k="frontend_repo" name="Frontend repo" /><Field editing={editing} setEditing={setEditing} k="backend_repo" name="Backend repo" />
+                <div className="ae-section-title">Details</div>
+                <div className="ae-field wide"><Field editing={editing} setEditing={setEditing} k="techText" name="Technologies (comma separated)" /></div>
+                <Field editing={editing} setEditing={setEditing} k="imagesText" name="Gallery images (one per line)" area /><Field editing={editing} setEditing={setEditing} k="featuresText" name="Features (one per line)" area />
+                <Field editing={editing} setEditing={setEditing} k="challengesText" name="Challenges (one per line)" area /><Field editing={editing} setEditing={setEditing} k="solutionsText" name="Solutions (one per line)" area />
+                <label className="ae-check"><input type="checkbox" checked={!!editing.featured} onChange={(e) => setEditing({ ...editing, featured: e.target.checked })} /> Featured project</label>
+                <label className="ae-check"><input type="checkbox" checked={!!editing.published} onChange={(e) => setEditing({ ...editing, published: e.target.checked })} /> Published on site</label>
+                <div className="ae-form-foot"><button className={btn} disabled={busy}>{busy ? 'Saving…' : 'Save project'}</button>
+                  <button type="button" className={ghost} onClick={() => setEditing(null)}>Cancel</button></div>
+              </form>
+            </section>
+          )}
 
-      {tab === 'profile' && profile && (
-        <form onSubmit={saveProfile} className="grid sm:grid-cols-2 gap-4 bg-black/50 border border-white/10 rounded-2xl p-6">
-          {([['name', 'Name'], ['role', 'Software role'], ['it_role', 'IT role'], ['location', 'Location'], ['email', 'Email'], ['phone', 'Phone'], ['github', 'GitHub'], ['linkedin', 'LinkedIn'], ['twitter', 'Twitter / X'], ['resume', 'Resume path']] as const).map(([k, name]) => (
-            <div key={k}><label className={label}>{name}</label>
-              <input className={input} value={profile[k] ?? ''} onChange={(e) => setProfile({ ...profile, [k]: e.target.value })} /></div>
-          ))}
-          <div className="sm:col-span-2"><label className={label}>Tagline</label>
-            <textarea className={input} rows={2} value={profile.tagline ?? ''} onChange={(e) => setProfile({ ...profile, tagline: e.target.value })} /></div>
-          <div className="sm:col-span-2"><label className={label}>Bio</label>
-            <textarea className={input} rows={5} value={profile.bio ?? ''} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} /></div>
-          <div className="sm:col-span-2"><button className={btn} disabled={busy}>Save profile</button></div>
-        </form>
-      )}
+          {tab === 'skills' && !editing && (
+            <section className="ae-panel">
+              <div className="ae-panel-head">
+                <h2>Skill groups</h2>
+                <input className="ae-search" placeholder="Search skills…" value={query} onChange={(e) => setQuery(e.target.value)} />
+                <button className={btn} onClick={() => setEditing({ track: 'software', category: '', skillsText: '', sort_order: skills.length })}>+ New skill group</button>
+              </div>
+              {shownSkills.length ? (
+                <div className="ae-grid">
+                  {shownSkills.map((s) => (
+                    <article key={s.id} className="ae-card"><div className="ae-card-body">
+                      <div className="ae-meta">{s.track}</div>
+                      <h3>{s.category}</h3>
+                      <div className="ae-tags">{(s.skills ?? []).map((t: string) => <span key={t}>{t}</span>)}</div>
+                      <div className="ae-card-foot">
+                        <button className={btn} onClick={() => setEditing({ ...s, skillsText: (s.skills ?? []).join(', ') })}>Edit</button>
+                        <button className={`${ghost} ae-danger`} onClick={() => remove('skills', s.id)}>Delete</button>
+                      </div>
+                    </div></article>
+                  ))}
+                </div>
+              ) : <div className="ae-empty">{skills.length ? 'No skill groups match your search.' : 'No skill groups yet — add your first one.'}</div>}
+            </section>
+          )}
+
+          {tab === 'skills' && editing && (
+            <section className="ae-panel">
+              <div className="ae-panel-head"><h2>{editing.id ? 'Edit skill group' : 'New skill group'}</h2></div>
+              <form onSubmit={saveSkill} className="ae-form">
+                <TrackField editing={editing} setEditing={setEditing} /><Field editing={editing} setEditing={setEditing} k="category" name="Category" /><Field editing={editing} setEditing={setEditing} k="sort_order" name="Sort order" />
+                <div className="ae-field wide"><Field editing={editing} setEditing={setEditing} k="skillsText" name="Skills (comma separated)" area /></div>
+                <div className="ae-form-foot"><button className={btn} disabled={busy}>{busy ? 'Saving…' : 'Save skills'}</button>
+                  <button type="button" className={ghost} onClick={() => setEditing(null)}>Cancel</button></div>
+              </form>
+            </section>
+          )}
+
+          {tab === 'profile' && profile && (
+            <section className="ae-panel">
+              <div className="ae-panel-head"><h2>Public profile</h2></div>
+              <form onSubmit={saveProfile} className="ae-form">
+                {([['name', 'Name'], ['role', 'Software role'], ['it_role', 'IT role'], ['location', 'Location'], ['email', 'Email'], ['phone', 'Phone'], ['github', 'GitHub'], ['linkedin', 'LinkedIn'], ['twitter', 'Twitter / X'], ['resume', 'Resume path']] as const).map(([k, name]) => (
+                  <div key={k} className="ae-field"><label className={label}>{name}</label>
+                    <input className={input} value={profile[k] ?? ''} onChange={(e) => setProfile({ ...profile, [k]: e.target.value })} /></div>
+                ))}
+                <div className="ae-field wide"><label className={label}>Tagline</label>
+                  <textarea className={input} rows={2} value={profile.tagline ?? ''} onChange={(e) => setProfile({ ...profile, tagline: e.target.value })} /></div>
+                <div className="ae-field wide"><label className={label}>Bio</label>
+                  <textarea className={input} rows={5} value={profile.bio ?? ''} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} /></div>
+                <div className="ae-form-foot"><button className={btn} disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button></div>
+              </form>
+            </section>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
