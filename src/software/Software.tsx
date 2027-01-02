@@ -416,6 +416,57 @@ export function SoftwareLayout() {
   );
 }
 
+
+/* Distinct scroll bridges between every pair of sections. */
+function SectionTransition({ variant }: { variant: 'about' | 'skills' | 'experience' | 'contact' }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const smooth = useSpring(scrollYProgress, { stiffness: 85, damping: 26, mass: 0.45 });
+  const leftX = useTransform(smooth, [0, 1], ['-9%', '5%']);
+  const rightX = useTransform(smooth, [0, 1], ['9%', '-5%']);
+  const archScale = useTransform(smooth, [0, 1], [0.72, 1.08]);
+  const archY = useTransform(smooth, [0, 1], [70, -20]);
+  const fanRotate = useTransform(smooth, [0, 1], [-16, 16]);
+  const fanY = useTransform(smooth, [0, 1], [80, -30]);
+  const pathLength = useTransform(smooth, [0.08, 0.92], [0, 1]);
+  const dotX = useTransform(smooth, [0, 1], ['4%', '92%']);
+  const dotY = useTransform(smooth, [0, 0.35, 0.65, 1], [18, -34, 28, -12]);
+  const ringScale = useTransform(smooth, [0, 1], [0.45, 1.25]);
+  const ringOpacity = useTransform(smooth, [0, 0.45, 1], [0.15, 0.75, 0.25]);
+  const talkY = useTransform(smooth, [0, 1], [90, -24]);
+  const talkSpacing = useTransform(smooth, [0, 1], ['0em', '0.08em']);
+  const st = (v: any) => (reduce ? undefined : v);
+  return (
+    <div ref={ref} className={`sw-transition is-${variant}`} aria-hidden="true">
+      {variant === 'about' && <>
+        <motion.span className="sw-transition-arch" style={st({ scale: archScale, y: archY })} />
+        <motion.div className="sw-transition-words is-top" style={st({ x: leftX })}><span>HOME</span><i>→</i><b>ABOUT</b></motion.div>
+        <motion.div className="sw-transition-words is-bottom" style={st({ x: rightX })}><b>BUILD</b><i>·</i><span>SOLVE</span><i>·</i><b>SCALE</b></motion.div>
+      </>}
+      {variant === 'skills' && <>
+        <motion.div className="sw-transition-fan" style={st({ rotate: fanRotate, y: fanY })}>
+          {['◆','●','▲','■','◆'].map((suit, i) => <span key={i} style={{ '--i': i } as React.CSSProperties}><i>{suit}</i><b>{['FE','BE','DO','DB','AE'][i]}</b></span>)}
+        </motion.div>
+        <div className="sw-transition-label"><span>ABOUT</span><i>↓</i><b>SKILLS</b></div>
+      </>}
+      {variant === 'experience' && <>
+        <svg className="sw-transition-path" viewBox="0 0 1200 260" preserveAspectRatio="none">
+          <path d="M-20 190 C 180 40, 330 250, 540 120 S 920 20, 1220 150" />
+          <motion.path className="is-glow" d="M-20 190 C 180 40, 330 250, 540 120 S 920 20, 1220 150" style={st({ pathLength })} />
+        </svg>
+        <motion.span className="sw-transition-dot" style={st({ left: dotX, y: dotY })} />
+        <div className="sw-transition-label is-dark"><span>PROJECTS</span><i>→</i><b>EXPERIENCE</b></div>
+      </>}
+      {variant === 'contact' && <>
+        {[0,1,2].map(i => <motion.span key={i} className="sw-transition-ring" style={st({ scale: ringScale, opacity: ringOpacity, width: `${13 + i * 9}rem`, height: `${13 + i * 9}rem` })} />)}
+        <motion.div className="sw-transition-talk" style={st({ y: talkY, letterSpacing: talkSpacing })}>LET&apos;S <span>talk</span></motion.div>
+        <div className="sw-transition-label is-dark is-contact"><span>EXPERIENCE</span><i>↓</i><b>CONTACT</b></div>
+      </>}
+    </div>
+  );
+}
+
 /* ---------------- Hero ---------------- */
 
 function MagneticLink({
@@ -1543,10 +1594,14 @@ export function SoftwareHome() {
       <AnimatePresence>{!introDone && <Intro onDone={finishIntro} />}</AnimatePresence>
       {introDone && <ScrollEagle />}
       <Hero started={introDone} />
+      <SectionTransition variant="about" />
       <About />
+      <SectionTransition variant="skills" />
       <Skills />
       <Projects onOpen={setSelected} />
+      <SectionTransition variant="experience" />
       <Experience />
+      <SectionTransition variant="contact" />
       <Contact />
       <ProjectModal project={selected} onClose={() => setSelected(null)} />
     </>
