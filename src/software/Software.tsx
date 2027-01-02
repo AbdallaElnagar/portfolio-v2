@@ -582,84 +582,49 @@ function Hero({ started = true }: { started?: boolean }) {
 function About() {
   const { profile } = usePortfolio();
   return (
-    <section id="about" className="sw-about2">
-      <div className="sw-about2-shell">
-        <div className="sw-about2-panel">
-          <span className="sw-about2-glow" aria-hidden="true" />
-          <span className="sw-about2-grid-lines" aria-hidden="true" />
-          <div className="sw-about2-in">
+    <section id="about" className="sw-about3">
+      <span className="sw-about3-ghost" aria-hidden="true">ABOUT</span>
+      <div className="sw-about3-in">
+        <Live y={40} amount={0.4}>
+          <div className="sw-about3-top">
+            <span className="sw-eyebrow">About Me</span>
+            <span className="sw-about3-place">Cairo, Egypt — Founder, GMDware</span>
+          </div>
+        </Live>
+        <div className="sw-about3-grid">
+          <Live y={70} x={-50} rotate={-2} amount={0.3} className="sw-about3-photo-live">
+            <figure className="sw-about3-photo">
+              <span className="sw-about3-ring" aria-hidden="true" />
+              <img src="/images/abdalla-about.jpg" alt={profile.name} />
+              <figcaption>Abdalla Elnagar <i>SW</i></figcaption>
+              <span className="sw-about3-stamp" aria-hidden="true">BUILD · SOLVE · SCALE ·</span>
+            </figure>
+          </Live>
+          <div className="sw-about3-copy">
+            <Live y={56} amount={0.35}>
+              <h2 className="sw-display sw-about3-title">Software that <span className="sw-serif">builds</span> businesses<span className="sw-about3-dot">.</span></h2>
+            </Live>
             <Live y={44} amount={0.4}>
-              <div className="sw-about2-top">
-                <span className="sw-eyebrow">About Me</span>
-                <span className="sw-about2-badge">
-                  <i aria-hidden="true" /> Cairo, Egypt
-                </span>
-              </div>
+              <p className="sw-about3-statement">I&apos;m Abdalla — founder of <span className="sw-serif">GMDware</span>, turning operational problems into clean, working software.</p>
             </Live>
-            <Live y={64} scale={0.97} amount={0.35}>
-              <h2 className="sw-display sw-about2-title">
-                Software that <span className="sw-serif">builds</span>
-                <br />
-                businesses<span className="sw-about2-dot">.</span>
-              </h2>
+            <Live delay={0.08} y={40} amount={0.4}>
+              <p className="sw-about3-bio">{profile.bio}</p>
             </Live>
-            <div className="sw-about2-grid">
-              <div className="sw-about2-copy">
-                <Live y={48} amount={0.4}>
-                  <p className="sw-about2-statement">
-                    I&apos;m Abdalla — founder of <span className="sw-serif">GMDware</span>,
-                    turning operational problems into clean, working software.
-                  </p>
-                </Live>
-                <Live delay={0.08} y={44} amount={0.4}>
-                  <p className="sw-about2-bio">{profile.bio}</p>
-                </Live>
-                <div className="sw-about2-principles">
-                  {[
-                    ['Build', 'From first sketch to deployed product.'],
-                    ['Solve', 'Real operational problems, not demos.'],
-                    ['Scale', 'Systems ready for real users.'],
-                  ].map(([word, line], i) => (
-                    <Live key={word} delay={i * 0.09} y={38} scale={0.94} amount={0.5}>
-                      <div className="sw-about2-principle">
-                        <span>0{i + 1}</span>
-                        <b>{word}</b>
-                        <p>{line}</p>
-                      </div>
-                    </Live>
-                  ))}
-                </div>
-              </div>
-              <Live y={80} x={56} scale={0.94} rotate={1.2} amount={0.25} className="sw-about2-photo-live">
-                <figure className="sw-about2-photo">
-                  <span className="sw-about2-photo-frame" aria-hidden="true" />
-                  <span className="sw-about2-photo-media">
-                    <Parallax speed={20} className="sw-about2-parallax">
-                      <img src="/images/abdalla-about.jpg" alt={profile.name} />
-                    </Parallax>
-                    <span className="sw-about2-photo-shade" aria-hidden="true" />
-                    <figcaption>
-                      <span>
-                        <small>Founder, GMDware</small>
-                        <b>Abdalla Elnagar</b>
-                      </span>
-                      <i>SW</i>
-                    </figcaption>
-                  </span>
-                </figure>
-              </Live>
-            </div>
-            <div className="sw-about2-stats">
-              {stats.map((s, i) => (
-                <Live key={s.label} delay={i * 0.08} y={36} scale={0.94} amount={0.5}>
-                  <div className="sw-about2-stat">
-                    <b>{s.value}</b>
-                    <span>{s.label}</span>
-                  </div>
+            <div className="sw-about3-rows">
+              {[['Build','From first sketch to deployed product.'],['Solve','Real operational problems, not demos.'],['Scale','Systems ready for real users.']].map(([word,line],i)=>(
+                <Live key={word} delay={i*0.09} x={44} amount={0.5}>
+                  <div className="sw-about3-row"><span>0{i+1}</span><b>{word}</b><p>{line}</p><i aria-hidden="true">→</i></div>
                 </Live>
               ))}
             </div>
           </div>
+        </div>
+        <div className="sw-about3-stats">
+          {stats.map((st,i)=>(
+            <Live key={st.label} delay={i*0.07} y={30} amount={0.5}>
+              <div className="sw-about3-stat"><b>{st.value}</b><span>{st.label}</span></div>
+            </Live>
+          ))}
         </div>
       </div>
     </section>
