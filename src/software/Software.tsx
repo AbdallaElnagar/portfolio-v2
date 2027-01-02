@@ -868,21 +868,43 @@ function Projects({ onOpen }: { onOpen: (p: PortfolioProject) => void }) {
   const [active, setActive] = useState(0);
   const dragX = useRef<number | null>(null);
   const dragged = useRef(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: wrapRef, offset: ['start end', 'start start'] });
+  const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.4 });
+  const bridgeX = useTransform(smooth, [0, 1], ['-7%', '7%']);
+  const bridgePillY = useTransform(smooth, [0, 1], [-46, 64]);
+  const bridgePillRotate = useTransform(smooth, [0, 1], [-14, 14]);
+  const sectionClip = useTransform(smooth, [0.25, 1], ['inset(5% 4.5% 0% 4.5% round 44px)', 'inset(0% 0% 0% 0% round 0px)']);
+  const headX = useTransform(smooth, [0.35, 1], [-90, 0]);
+  const headOpacity = useTransform(smooth, [0.35, 0.9], [0, 1]);
+  const stageY = useTransform(smooth, [0.4, 1], [110, 0]);
+  const stageScale = useTransform(smooth, [0.4, 1], [0.92, 1]);
+  const stageRotate = useTransform(smooth, [0.4, 1], [7, 0]);
   const total = projects.length;
   const go = (dir: number) => setActive((a) => (a + dir + total) % total);
   if (!total) return null;
   return (
-    <section id="projects" className="sw-section sw-showcase">
+    <div ref={wrapRef} className="sw-skills-projects">
+      <div className="sw-bridge" aria-hidden="true">
+        <motion.div className="sw-bridge-track" style={reduce ? undefined : { x: bridgeX }}>
+          <span>SKILLS</span><i>→</i><span className="is-solid">PROJECTS</span><i>→</i><span>SKILLS</span><i>→</i><span className="is-solid">PROJECTS</span>
+        </motion.div>
+        <span className="sw-bridge-line" />
+        <motion.span className="sw-bridge-pill" style={reduce ? undefined : { y: bridgePillY, rotate: bridgePillRotate }}>↓</motion.span>
+      </div>
+    <motion.section id="projects" className="sw-section sw-showcase" style={reduce ? undefined : { clipPath: sectionClip }}>
       <div className="sw-wrap">
-        <div className="sw-showcase-head">
+        <motion.div className="sw-showcase-head" style={reduce ? undefined : { x: headX, opacity: headOpacity }}>
           <h2><span className="sw-showcase-script">Selected</span>Projects<span className="sw-showcase-dot">.</span></h2>
           <a className="sw-showcase-github" href="https://github.com/AbdallaElnagar" target="_blank" rel="noopener noreferrer">
             GitHub profile <ArrowUpRight size={16} />
           </a>
-        </div>
+        </motion.div>
       </div>
-      <div
+      <motion.div
         className="sw-showcase-stage"
+        style={reduce ? undefined : { y: stageY, scale: stageScale, rotateX: stageRotate, transformPerspective: 1400 }}
         onPointerDown={(e) => { dragX.current = e.clientX; dragged.current = false; }}
         onPointerMove={(e) => {
           if (dragX.current === null) return;
@@ -910,6 +932,7 @@ function Projects({ onOpen }: { onOpen: (p: PortfolioProject) => void }) {
               }}
               onClick={() => { if (dragged.current) return; if (offset === 0) onOpen(project); else setActive(i); }}
             >
+             <div className="sw-showcase-float" style={{ animationDuration: `${4.6 + abs * 0.9 + (i % 3) * 0.55}s`, animationDelay: `${-i * 0.85}s` }}>
               <div className="sw-showcase-card-top">
                 <span>+ {offset === 0 ? 'FEATURED PROJECT' : project.category.toUpperCase()}</span>
                 <span className="sw-showcase-open"><ArrowUpRight size={18} /></span>
@@ -917,11 +940,13 @@ function Projects({ onOpen }: { onOpen: (p: PortfolioProject) => void }) {
               <div className="sw-showcase-media"><img src={project.image} alt={project.title} loading="lazy" draggable={false} /></div>
               <h3>{project.title}</h3>
               <p>{project.shortDescription}</p>
+             </div>
             </article>
           );
         })}
-      </div>
-    </section>
+      </motion.div>
+    </motion.section>
+    </div>
   );
 }
 
