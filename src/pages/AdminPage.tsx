@@ -87,7 +87,13 @@ export default function AdminPage() {
   const seed = async () => {
     if (!confirm('Import the current local portfolio data into Supabase?')) return;
     setBusy(true);
-    const p = await supabase!.from('projects').insert(fallbackProjects.map((x, i) => projectToRow({ ...x, sortOrder: i })));
+    // Insert only missing projects (by track + title) so re-importing never duplicates.
+    const existing = await supabase!.from('projects').select('track,title');
+    const have = new Set((existing.data ?? []).map((r: any) => `${r.track}:${r.title}`));
+    const missing = fallbackProjects.filter((x) => !have.has(`${x.track}:${x.title}`));
+    const p = missing.length
+      ? await supabase!.from('projects').insert(missing.map((x, i) => projectToRow({ ...x, sortOrder: x.track === 'it' ? 100 + i : i })))
+      : { error: null };
     const s = await supabase!.from('skills').upsert(fallbackSkills.map((x, i) => ({ track: x.track, category: x.category, skills: x.skills, sort_order: i })), { onConflict: 'track,category' });
     const pr = await supabase!.from('profile').upsert({ id: 1, name: fallbackProfile.name, role: fallbackProfile.role, it_role: fallbackProfile.itRole, location: fallbackProfile.location, tagline: fallbackProfile.tagline, bio: fallbackProfile.bio, email: fallbackProfile.email, phone: fallbackProfile.phone, github: fallbackProfile.social.github, linkedin: fallbackProfile.social.linkedin, twitter: fallbackProfile.social.twitter, resume: fallbackProfile.resume });
     setBusy(false);

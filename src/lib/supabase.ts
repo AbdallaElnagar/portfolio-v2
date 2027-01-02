@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { personalInfo as localProfile, projects as localProjects, skills as localSkills } from '../data/portfolioData';
+import { itProjects } from '../data/itProjects';
 
 export type Track = 'software' | 'it';
 
@@ -33,7 +34,10 @@ export const itSkillGroups: SkillGroup[] = [
 export const fallbackProfile: Profile = {
   ...localProfile, itRole: 'System Administrator',
 };
-export const fallbackProjects: PortfolioProject[] = (localProjects as any[]).map((p) => ({ ...p, track: 'software' as Track }));
+export const fallbackProjects: PortfolioProject[] = [
+  ...(localProjects as any[]).map((p) => ({ ...p, track: 'software' as Track })),
+  ...itProjects,
+];
 export const fallbackSkills: SkillGroup[] = [
   ...(localSkills as any[]).map((s) => ({ ...s, track: 'software' as Track })),
   ...itSkillGroups,
@@ -71,9 +75,17 @@ export async function fetchPortfolio(): Promise<{ profile: Profile; projects: Po
       resume: pr.data.resume,
       social: { github: pr.data.github, linkedin: pr.data.linkedin, twitter: pr.data.twitter, portfolio: fallbackProfile.social.portfolio },
     } : fallbackProfile;
+    const dbProjects = pj.data?.length ? pj.data.map(rowToProject) : [];
+    // Until the IT seed (0002_it_projects.sql / admin import) is in Supabase,
+    // show the local IT case files so the IT section is never empty.
+    const projects = !dbProjects.length
+      ? fallbackProjects
+      : dbProjects.some((p) => p.track === 'it')
+        ? dbProjects
+        : [...dbProjects, ...itProjects];
     return {
       profile,
-      projects: pj.data?.length ? pj.data.map(rowToProject) : fallbackProjects,
+      projects,
       skills: sk.data?.length ? sk.data.map((r: any) => ({ id: r.id, track: r.track, category: r.category, skills: r.skills ?? [], sortOrder: r.sort_order })) : fallbackSkills,
       source: 'supabase',
     };
