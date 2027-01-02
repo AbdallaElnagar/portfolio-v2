@@ -139,7 +139,15 @@
 .sw-mobile-menu a:hover { color: #7db4ff; }
 @media (max-width: 900px) {
   .sw-nav, .sw-header .sw-cta { display: none; }
-  .sw-burger { display: inline-flex; }
+  .sw-header-in { gap: 0.75rem; padding-inline: 1.1rem; }
+  .sw-logo { margin-right: auto; }
+  .sw-header-actions { margin-left: auto; gap: 0.55rem; }
+  .sw-burger {
+    display: inline-flex; flex: none;
+    width: 2.75rem; height: 2.75rem;
+    border-color: rgba(247,244,236,0.45);
+    background: rgba(247,244,236,0.09);
+  }
 }
 
 /* ---------- Hero ---------- */
@@ -731,10 +739,6 @@
 html.sw-mode, html.sw-mode body { background-color: #f3f0e9; }
 
 /* ---------- Live scroll motion (2026-12-31) ---------- */
-.sw-progress {
-  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-  background: var(--blue); transform-origin: 0 50%; z-index: 2;
-}
 .sw-live-section { position: relative; }
 .sw-live-section > .sw-wrap { position: relative; z-index: 1; }
 .sw-ghost {
@@ -785,7 +789,7 @@ html.sw-mode, html.sw-mode body { background-color: #f3f0e9; }
   .sw-ghost span { font-size: clamp(4.5rem, 24vw, 8rem); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sw-ghost, .sw-progress { display: none; }
+  .sw-ghost { display: none; }
   .sw-about-photo img, .sw-project-media img, .sw-detail-media img { height: 100%; margin-top: 0; }
 }
 

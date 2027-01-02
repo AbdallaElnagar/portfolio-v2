@@ -91,13 +91,6 @@ function Parallax({
   );
 }
 
-/* Thin reading-progress bar under the header. */
-function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 28, mass: 0.35 });
-  return <motion.div className="sw-progress" style={{ scaleX }} aria-hidden="true" />;
-}
-
 function Reveal({
   children,
   delay = 0,
@@ -309,7 +302,6 @@ function SoftwareHeader() {
       animate={{ y: hidden && !menuOpen ? '-110%' : '0%' }}
       transition={{ duration: 0.45, ease: EASE }}
     >
-      <ScrollProgress />
       <div className="sw-wrap sw-header-in">
         <Link to="/" className="sw-logo" aria-label="Abdalla Elnagar — home" onClick={(e) => go(e, 'home')}>
           <img src="/logo.png" alt="AE" />
